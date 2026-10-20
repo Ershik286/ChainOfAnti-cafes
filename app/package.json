@@ -1,0 +1,12 @@
+{
+  "name": "boardgames-management-system",
+  "version": "1.0.0",
+  "description": "Система управления игротекой в сети антикафе",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^30.0.0"
+  }
+}

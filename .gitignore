@@ -134,3 +134,34 @@ dist
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# ==========================================
+# Visual Studio & MSBuild Heavy Files
+# ==========================================
+
+# Кэш студии (самая тяжелая папка, содержит базы IntelliSense и индексы)
+.vs/
+
+# Папки компиляции (бинарники и отладочные символы .pdb)
+[Bb]in/
+[Oo]bj/
+[An]alyser[Re]gistry/
+
+# Сгенерированные файлы сборки MSBuild
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Базы данных SQL Server, привязанные к проекту (LocalDB)
+*.mdf
+*.ldf
+*.sdf
+
+# Кэши инструментов тестирования и покрытия кода
+TestResults/
+*.ntvs_analysis.dat
+
+# Специфичный кэш для решаверов (ReSharper)
+_ReSharper*/
+*.DotSettings.user

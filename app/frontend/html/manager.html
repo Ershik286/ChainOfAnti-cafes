@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Дашборд Менеджера</title>
+    <link rel="stylesheet" href="../css/shared.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">🎲 Игротека Сеть</div>
+        <div class="user-info">Менеджер Сети</div>
+        <nav>
+            <a href="#" class="active">📊 Аналитика и Управление</a>
+            <a href="visitor.html">📖 Каталог сети</a>
+            <a href="auth.html">Выйти</a>
+        </nav>
+    </div>
+    <div class="main-content">
+        <header><h1>Панель мониторинга и оптимизации закупок</h1></header>
+        <div class="stats-grid">
+            <div class="stat-card"><h3>Всего копий в сети</h3><div class="value" id="totalGames">0</div></div>
+            <div class="stat-card" style="border-top-color:#2ecc71"><h3>Сейчас на руках</h3><div class="value" id="activeLoans">0</div></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:20px;">
+            <div style="background:white; padding:20px; border-radius:8px;">
+                <h3>Управление доступностью для филиалов</h3>
+                <table class="data-table" style="margin-top:15px; font-size:13px;">
+                    <thead><tr><th>ID</th><th>Название</th><th>Статус</th><th>Действие</th></tr></thead>
+                    <tbody id="managerCatalogBody"></tbody>
+                </table>
+            </div>
+            <div style="background:white; padding:20px; border-radius:8px;">
+                <h3>🔥 Топ популярности игр</h3>
+                <table class="data-table" style="margin-top:15px; font-size:13px;">
+                    <thead><tr><th>Название</th><th>Сессии</th></tr></thead>
+                    <tbody id="popularBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <script src="../js/manager.js"></script>
+</body>
+</html>

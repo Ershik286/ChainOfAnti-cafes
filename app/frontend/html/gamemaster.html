@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель Игромастера</title>
+    <link rel="stylesheet" href="../css/shared.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">🎲 Игротека</div>
+        <div class="user-info" id="userInfo">Игромастер</div>
+        <nav>
+            <a href="#" class="active">📅 Расписание</a>
+            <a href="visitor.html">📖 Каталог игр</a>
+            <a href="auth.html">Выйти</a>
+        </nav>
+    </div>
+    <div class="main-content">
+        <header><h1>Расписание игровых мероприятий филиала</h1></header>
+        <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+            <h3>Анонсировать игротеку / турнир</h3>
+            <form id="eventForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                <div class="form-group"><label>Название события</label><input type="text" id="evTitle" placeholder="Обучение новичков" required></div>
+                <div class="form-group"><label>Настольная игра</label><input type="text" id="evGame" placeholder="Название игры" required></div>
+                <div class="form-group"><label>Дата</label><input type="date" id="evDate" required></div>
+                <div class="form-group"><label>Время</label><input type="time" id="evTime" required></div>
+                <button type="submit" class="btn" style="grid-column: span 2;">Опубликовать в расписание</button>
+            </form>
+        </div>
+        <h2>Предстоящие события</h2>
+        <div id="eventList" style="margin-top:15px;"></div>
+    </div>
+    <script src="../js/gamemaster.js"></script>
+</body>
+</html>

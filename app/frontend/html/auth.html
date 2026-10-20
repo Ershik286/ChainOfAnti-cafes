@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Авторизация - Сеть Антикафе</title>
+    <link rel="stylesheet" href="../css/shared.css">
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Вход в Игротеку</h2>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" required placeholder="Введите имя..." value="Игромастер Алекс">
+            </div>
+            <div class="form-group">
+                <label for="role">Ваша роль</label>
+                <select id="role">
+                    <option value="visitor">Посетитель (Онлайн-каталог)</option>
+                    <option value="admin">Администратор филиала</option>
+                    <option value="gamemaster">Игромастер филиала</option>
+                    <option value="manager">Менеджер всей сети</option>
+                </select>
+            </div>
+            <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Войти в систему</button>
+        </form>
+    </div>
+    <script src="../js/auth.js"></script>
+</body>
+</html>

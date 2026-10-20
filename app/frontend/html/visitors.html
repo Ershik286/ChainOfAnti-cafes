@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог игр</title>
+    <link rel="stylesheet" href="../css/shared.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="brand">🎲 Игротека</div>
+        <div class="user-info" id="userInfo">Посетитель</div>
+        <nav>
+            <a href="#" class="active">📚 Каталог игр</a>
+            <a href="auth.html">Выйти</a>
+        </nav>
+    </div>
+    <div class="main-content">
+        <header><h1>Онлайн-каталог настольных игр сети</h1></header>
+        <div class="filters-bar">
+            <input type="text" id="search" placeholder="Поиск по названию..." class="btn-secondary" style="padding:10px; flex:1; border:1px solid #ccc; border-radius:4px;">
+            <select id="branchSelect" style="padding:10px; border-radius:4px; border:1px solid #ccc;">
+                <option value="all">Все филиалы</option>
+                <option value="1">Центральный филиал</option>
+            </select>
+        </div>
+        <div class="games-grid" id="gamesGrid"><!-- Динамический контент --></div>
+    </div>
+    <script src="../js/visitor.js"></script>
+</body>
+</html>
