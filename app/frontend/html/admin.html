@@ -2,45 +2,130 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Учет филиала - Администратор</title>
-    <link rel="stylesheet" href="../css/shared.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель администратора — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-    <div class="sidebar">
-        <div class="brand">🎲 Игротека</div>
-        <div class="user-info" id="userInfo">Администратор</div>
-        <nav>
-            <a href="#" class="active">🔄 Выдача / Возврат</a>
-            <a href="visitor.html">📖 Каталог сети</a>
-            <a href="auth.html">Выйти</a>
-        </nav>
-    </div>
+    <div class="sidebar" id="appSidebar"></div>
     <div class="main-content">
-        <header><h1>Оформление выдачи и приема игр</h1></header>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
-                <h3>Оформить выдачу</h3>
+        <header>
+            <h1>Учёт игр в филиале</h1>
+            <p class="page-subtitle" id="branchSubtitle">Выдача, возврат и контроль состояния игровых копий.</p>
+        </header>
+
+        <div class="stats-grid" id="adminStats">
+            <div class="stat-card">
+                <h3>Всего копий</h3>
+                <div class="value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#2ecc71">
+                <h3>На полке</h3>
+                <div class="value" id="statAvailable">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#f39c12">
+                <h3>Выдано гостям</h3>
+                <div class="value" id="statLoaned">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#e74c3c">
+                <h3>В ремонте</h3>
+                <div class="value" id="statMaintenance">0</div>
+            </div>
+        </div>
+
+        <div class="two-col-responsive">
+            <div class="panel-card">
+                <h3>Оформить выдачу гостю</h3>
                 <form id="checkoutForm" style="margin-top:10px;">
-                    <div class="form-group"><label>Уникальный ID копии</label><input type="text" id="outId" placeholder="BG-001" required></div>
-                    <div class="form-group"><label>Посетитель (Имя/Стол)</label><input type="text" id="outUser" placeholder="Стол №3" required></div>
-                    <button type="submit" class="btn btn-success">Выдать игру</button>
+                    <div class="form-group">
+                        <label for="outGame">Игра на полке</label>
+                        <select id="outGame" required>
+                            <option value="">Загрузка игр...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="outUser">Кто берёт (имя / номер стола)</label>
+                        <input type="text" id="outUser" required placeholder="Стол №5, Алексей" maxlength="150">
+                    </div>
+                    <button type="submit" class="btn btn-success">Выдать коробку</button>
                 </form>
             </div>
-            <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+
+            <div class="panel-card">
                 <h3>Принять возврат</h3>
                 <form id="returnForm" style="margin-top:10px;">
-                    <div class="form-group"><label>Уникальный ID копии</label><input type="text" id="inId" placeholder="BG-002" required></div>
                     <div class="form-group">
-                        <label>Состояние коробки</label>
-                        <select id="condition"><option value="ok">Отличное</option><option value="damage">Повреждены компоненты</option></select>
+                        <label for="inGame">Игра у гостя</label>
+                        <select id="inGame" required>
+                            <option value="">Загрузка выдач...</option>
+                        </select>
                     </div>
-                    <button type="submit" class="btn btn-danger">Принять игру</button>
+                    <div class="form-group">
+                        <label for="condition">Состояние после игры</label>
+                        <select id="condition">
+                            <option value="Excellent">Отличное</option>
+                            <option value="Good" selected>Хорошее</option>
+                            <option value="Worn">Потрёпанное</option>
+                            <option value="Damaged">Есть повреждения — в ремонт</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Принять на полку</button>
                 </form>
             </div>
         </div>
-        <h2>Локальный инвентарь филиала</h2>
-        <table class="data-table" style="margin-top: 15px;"><thead id="tableHead"><tr><th>ID</th><th>Игра</th><th>Статус</th></tr></thead><tbody id="inventoryBody"></tbody></table>
+
+        <section class="content-section">
+            <div class="section-header">
+                <h2>🎲 Игры филиала</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshInventory">Обновить</button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Жанр</th>
+                            <th>Статус</th>
+                            <th>Состояние</th>
+                            <th>У кого / где</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryBody">
+                        <tr><td colspan="7">Загрузка инвентаря...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="content-section" id="adminBookings">
+            <div class="section-header">
+                <h2>🎟 Активные брони филиала</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshAdminBookings">Обновить</button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Гость</th>
+                            <th>Что</th>
+                            <th>Время</th>
+                            <th>Стол / место</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminBookingsBody">
+                        <tr><td colspan="6">Загрузка броней...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
     <script src="../js/admin.js"></script>
 </body>
 </html>

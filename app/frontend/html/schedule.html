@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расписание мероприятий — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body>
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <header>
+            <h1>Расписание игровых мероприятий</h1>
+            <p class="page-subtitle">Обучение, турниры и игровые вечера во всех филиалах сети.</p>
+        </header>
+
+        <div class="filter-bar">
+            <div class="form-group">
+                <label for="scheduleBranch">Филиал</label>
+                <select id="scheduleBranch">
+                    <option value="">Вся сеть</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="schedulePeriod">Период</label>
+                <select id="schedulePeriod">
+                    <option value="upcoming">Предстоящие</option>
+                    <option value="all">Все мероприятия</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="scheduleList" class="event-list">
+            <p>Загрузка расписания...</p>
+        </div>
+    </div>
+
+    <!-- Сначала сетевой слой и навигация, затем логика страницы -->
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/schedule.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Авторизация - Сеть Антикафе</title>
     <link rel="stylesheet" href="../css/shared.css">
 </head>
@@ -14,17 +15,26 @@
                 <input type="text" id="username" required placeholder="Введите имя..." value="Игромастер Алекс">
             </div>
             <div class="form-group">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" required placeholder="Введите пароль..." value="1234">
+            </div>
+            <div class="form-group">
                 <label for="role">Ваша роль</label>
                 <select id="role">
                     <option value="visitor">Посетитель (Онлайн-каталог)</option>
                     <option value="admin">Администратор филиала</option>
-                    <option value="gamemaster">Игромастер филиала</option>
+                    <option value="gamemaster" selected>Игромастер филиала</option>
                     <option value="manager">Менеджер всей сети</option>
                 </select>
             </div>
             <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Войти в систему</button>
         </form>
+        <p style="margin-top: 15px; font-size: 12px; color: #64748b; text-align: center;">
+            Демо-пароль для всех ролей: <b>1234</b>
+        </p>
     </div>
+    <!-- Сначала подключаем сетевой слой, затем логику формы -->
+    <script src="../js/api.js"></script>
     <script src="../js/auth.js"></script>
 </body>
 </html>

@@ -2,42 +2,172 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Дашборд Менеджера</title>
-    <link rel="stylesheet" href="../css/shared.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель менеджера сети — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-    <div class="sidebar">
-        <div class="brand">🎲 Игротека Сеть</div>
-        <div class="user-info">Менеджер Сети</div>
-        <nav>
-            <a href="#" class="active">📊 Аналитика и Управление</a>
-            <a href="visitor.html">📖 Каталог сети</a>
-            <a href="auth.html">Выйти</a>
-        </nav>
-    </div>
+    <div class="sidebar" id="appSidebar"></div>
     <div class="main-content">
-        <header><h1>Панель мониторинга и оптимизации закупок</h1></header>
+        <header>
+            <h1>Панель мониторинга сети и управления закупками</h1>
+            <p class="page-subtitle">Общий каталог, статистика филиалов, перемещение копий и планирование закупок.</p>
+        </header>
+
         <div class="stats-grid">
-            <div class="stat-card"><h3>Всего копий в сети</h3><div class="value" id="totalGames">0</div></div>
-            <div class="stat-card" style="border-top-color:#2ecc71"><h3>Сейчас на руках</h3><div class="value" id="activeLoans">0</div></div>
+            <div class="stat-card">
+                <h3>Всего копий в сети</h3>
+                <div class="value" id="totalGames">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#f39c12">
+                <h3>Сейчас на руках</h3>
+                <div class="value" id="activeLoans">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#e74c3c">
+                <h3>В ремонте</h3>
+                <div class="value" id="maintenance">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#2ecc71">
+                <h3>Активные брони</h3>
+                <div class="value" id="activeBookings">0</div>
+            </div>
+            <div class="stat-card" style="border-top-color:#9b59b6">
+                <h3>Заявки в плане</h3>
+                <div class="value" id="plannedRequests">0</div>
+            </div>
         </div>
-        <div style="display:grid; grid-template-columns: 1.6fr 1fr; gap:20px;">
-            <div style="background:white; padding:20px; border-radius:8px;">
-                <h3>Управление доступностью для филиалов</h3>
-                <table class="data-table" style="margin-top:15px; font-size:13px;">
-                    <thead><tr><th>ID</th><th>Название</th><th>Статус</th><th>Действие</th></tr></thead>
-                    <tbody id="managerCatalogBody"></tbody>
+
+        <section class="content-section" id="branchesSection">
+            <div class="section-header">
+                <h2>🏢 Статистика по филиалам</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshManager">Обновить</button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Филиал</th>
+                            <th>Всего копий</th>
+                            <th>На полке</th>
+                            <th>Выдано</th>
+                            <th>В ремонте</th>
+                            <th>Активные брони</th>
+                            <th>Ближайшие события</th>
+                        </tr>
+                    </thead>
+                    <tbody id="branchesBody">
+                        <tr><td colspan="7">Загрузка статистики...</td></tr>
+                    </tbody>
                 </table>
             </div>
-            <div style="background:white; padding:20px; border-radius:8px;">
-                <h3>🔥 Топ популярности игр</h3>
-                <table class="data-table" style="margin-top:15px; font-size:13px;">
-                    <thead><tr><th>Название</th><th>Сессии</th></tr></thead>
-                    <tbody id="popularBody"></tbody>
+        </section>
+
+        <section class="content-section" id="purchasesSection">
+            <div class="section-header">
+                <h2>📦 Закупки и заявки</h2>
+            </div>
+
+            <div class="panel-card" style="margin-bottom:20px;">
+                <h3>Запланировать закупку</h3>
+                <form id="purchaseForm" class="two-col-form" style="margin-top:12px;">
+                    <div class="form-group">
+                        <label for="purchaseTitle">Название игры</label>
+                        <input type="text" id="purchaseTitle" placeholder="Например, Wingspan" required maxlength="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseBranch">Филиал назначения</label>
+                        <select id="purchaseBranch" required>
+                            <option value="">Выберите филиал</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseQuantity">Количество копий</label>
+                        <input type="number" id="purchaseQuantity" min="1" max="100" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="purchaseAmount">Сумма, ₽</label>
+                        <input type="number" id="purchaseAmount" min="0" step="1" value="0" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="purchaseNotes">Комментарий</label>
+                        <input type="text" id="purchaseNotes" placeholder="Поставщик, сроки, пожелания" maxlength="500">
+                    </div>
+                    <button type="submit" class="btn btn-success" style="grid-column: span 2;">Создать заявку</button>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Тип</th>
+                            <th>Игра</th>
+                            <th>Откуда</th>
+                            <th>Куда</th>
+                            <th>Кол-во</th>
+                            <th>Сумма</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="requestsBody">
+                        <tr><td colspan="9">Загрузка заявок...</td></tr>
+                    </tbody>
                 </table>
             </div>
-        </div>
+        </section>
+
+        <section class="content-section" id="catalogSection">
+            <div class="section-header">
+                <h2>🗂 Общий каталог и перемещение копий</h2>
+                <span class="muted-text">Скрытие игры убирает её из каталога всех филиалов.</span>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Филиал</th>
+                            <th>Жанр</th>
+                            <th>Статус</th>
+                            <th>Состояние</th>
+                            <th>Витрина</th>
+                            <th>Перемещение</th>
+                        </tr>
+                    </thead>
+                    <tbody id="managerCatalogBody">
+                        <tr><td colspan="8">Загрузка каталога...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="section-header">
+                <h2>🔥 Текущее состояние каталога</h2>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Название игры</th>
+                            <th>Статус</th>
+                            <th>Состояние</th>
+                            <th>Витрина</th>
+                        </tr>
+                    </thead>
+                    <tbody id="popularBody">
+                        <tr><td colspan="4">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
     <script src="../js/manager.js"></script>
 </body>
 </html>

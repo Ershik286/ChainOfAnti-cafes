@@ -2,34 +2,83 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Панель Игромастера</title>
-    <link rel="stylesheet" href="../css/shared.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель игромастера — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
 </head>
 <body>
-    <div class="sidebar">
-        <div class="brand">🎲 Игротека</div>
-        <div class="user-info" id="userInfo">Игромастер</div>
-        <nav>
-            <a href="#" class="active">📅 Расписание</a>
-            <a href="visitor.html">📖 Каталог игр</a>
-            <a href="auth.html">Выйти</a>
-        </nav>
-    </div>
+    <div class="sidebar" id="appSidebar"></div>
     <div class="main-content">
-        <header><h1>Расписание игровых мероприятий филиала</h1></header>
-        <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
-            <h3>Анонсировать игротеку / турнир</h3>
-            <form id="eventForm" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
-                <div class="form-group"><label>Название события</label><input type="text" id="evTitle" placeholder="Обучение новичков" required></div>
-                <div class="form-group"><label>Настольная игра</label><input type="text" id="evGame" placeholder="Название игры" required></div>
-                <div class="form-group"><label>Дата</label><input type="date" id="evDate" required></div>
-                <div class="form-group"><label>Время</label><input type="time" id="evTime" required></div>
-                <button type="submit" class="btn" style="grid-column: span 2;">Опубликовать в расписание</button>
+        <header>
+            <h1>Расписание игровых мероприятий филиала</h1>
+            <p class="page-subtitle" id="masterSubtitle">Планируйте обучение, турниры и игровые вечера.</p>
+        </header>
+
+        <div class="panel-card">
+            <h3>Анонсировать мероприятие (в вашем филиале)</h3>
+            <form id="eventForm" class="two-col-form" style="margin-top: 15px;">
+                <div class="form-group">
+                    <label for="evTitle">Название события</label>
+                    <input type="text" id="evTitle" placeholder="Обучение новичков игре в Catan" required maxlength="200">
+                </div>
+                <div class="form-group">
+                    <label for="evGame">Настольная игра</label>
+                    <select id="evGame" required>
+                        <option value="">Загрузка игр...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="evDate">Дата</label>
+                    <input type="date" id="evDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="evTime">Время</label>
+                    <input type="time" id="evTime" required>
+                </div>
+                <button type="submit" class="btn" style="grid-column: span 2; height: 45px;">Опубликовать анонс</button>
             </form>
         </div>
-        <h2>Предстоящие события</h2>
-        <div id="eventList" style="margin-top:15px;"></div>
+
+        <section class="content-section">
+            <div class="section-header">
+                <h2>📅 Мероприятия филиала</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshEvents">Обновить</button>
+            </div>
+            <div id="eventList">
+                <div class="empty-state">Загрузка мероприятий...</div>
+            </div>
+        </section>
+
+        <section class="content-section" id="expertise">
+            <div class="section-header">
+                <h2>🧠 Моя экспертиза</h2>
+                <span class="muted-text">Отметьте игры, в которых вы можете провести обучение или турнир.</span>
+            </div>
+
+            <div class="two-col-responsive">
+                <div class="panel-card">
+                    <h3>Игры, где вы эксперт</h3>
+                    <div id="expertiseList" class="chips-list">
+                        <span class="muted-text">Загрузка...</span>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Добавить игру в экспертизу</h3>
+                    <div class="form-group" style="margin-top:10px;">
+                        <label for="expertiseGame">Игра</label>
+                        <select id="expertiseGame">
+                            <option value="">Загрузка игр...</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-success" id="addExpertiseButton">Добавить в экспертизу</button>
+                </div>
+            </div>
+        </section>
     </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
     <script src="../js/gamemaster.js"></script>
 </body>
 </html>

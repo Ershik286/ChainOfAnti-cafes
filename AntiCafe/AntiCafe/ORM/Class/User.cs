@@ -1,21 +1,53 @@
 ﻿namespace AntiCafe.ORM.Class {
+    public enum UserRole {
+        Visitor,      
+        Admin,        
+        GameMaster,   
+        Manager      
+    }
+
     public class User {
         public int Id { get; set; }
-        public string Name { get; set; }
-        protected string password { get; set; }
-        protected bool isActive { get; set; } = false;
-        protected DateOnly dateLastActive { get; set; }
-        public User() {
-            Name = "GenerateLogin" + Id.ToString();
+        public string Name { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public bool IsActive { get; set; } = false;
+        public DateOnly DateLastActive { get; set; }
+        public UserRole Role { get; set; } = UserRole.Visitor;
+
+        public int? BranchId { get; set; }
+
+        public User() { }
+
+        public User(string name, string password, UserRole role, int? branchId = null) {
+            Name = name;
+            Password = password;
+            Role = role;
+            BranchId = branchId;
+            DateLastActive = DateOnly.FromDateTime(DateTime.Now);
         }
-        public User(string name) {
-            //проверка есть ли другие такие пользователи
-            //присвоить id
-            this.Name = name;
+
+        private readonly List<Game> _masteredGames = new List<Game>();
+
+        public IReadOnlyCollection<Game> MasteredGames => _masteredGames.AsReadOnly();
+        public void AddExpertGame(Game game) {
+            if (game == null)
+                throw new ArgumentNullException(nameof(game));
+
+            if (this.Role != UserRole.GameMaster) {
+                throw new InvalidOperationException(
+                    "Только пользователи с ролью Игромастер могут владеть экспертными играми.");
+            }
+
+            if (!_masteredGames.Contains(game)) {
+                _masteredGames.Add(game);
+            }
         }
-        public User(string name, string password) {
-            this.Name = name;
-            this.password = password;
+
+        public void RemoveExpertGame(Game game) {
+            if (game == null)
+                throw new ArgumentNullException(nameof(game));
+
+            _masteredGames.Remove(game);
         }
     }
 }

@@ -14,7 +14,7 @@ function createWindow() {
     title: "Система управления игротекой"
   });
 
-  mainWindow.loadFile(path.join(__dirname, 'frontend/html/auth.html'));
+  mainWindow.loadFile(path.join(__dirname, 'frontend/html/index.html'));
 }
 
 app.whenReady().then(() => {
