@@ -4,8 +4,8 @@ using AntiCafe.ORM.Data;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AntiCafe.Controllers {
-    [Route("api/auth")]
     [ApiController]
+    [Route("api/auth")]
     public class AuthController : ControllerBase {
         private readonly AppDbContext _context;
 

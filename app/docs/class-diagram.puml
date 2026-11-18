@@ -1,0 +1,185 @@
+@startuml
+' Диаграмма классов backend проекта «Игротека антикафе».
+' Компоновка рассчитана на лист A2 (альбомная ориентация): ~2160 x 1415 px.
+' Основные сущности, перечисления и связи; линии не пересекаются и не проходят под блоками.
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam minClassWidth 270
+skinparam nodesep 30
+skinparam ranksep 45
+hide empty members
+
+title Модель данных backend (ASP.NET Core + EF Core)
+
+' ===== Сущности =====
+
+class User {
+    + Id : int
+    + Name : string
+    + Password : string
+    + Role : UserRole
+    + BranchId : int?
+    + AddExpertGame(game : Game) : void
+    + RemoveExpertGame(game : Game) : void
+}
+
+class Game {
+    + Id : int
+    + Title : string
+    + Status : GameStatus
+    + Condition : GameCondition
+    + AvailableGlobal : bool
+    + CurrentLoanInfo : string?
+    + BranchId : int?
+    + Genre : string
+    + MinPlayers : int
+    + MaxPlayers : int
+    + DurationMinutes : int
+    + Description : string
+    + Rules : string
+    + Price : decimal
+}
+
+class Booking {
+    + Id : int
+    + BookingType : BookingKind
+    + Status : BookingStatus
+    + StartTime : DateTime
+    + EndTime : DateTime
+    + TableInfo : string?
+    + Comment : string?
+    + CreatedAt : DateTime
+    + UserId : int
+    + GameId : int?
+    + BranchId : int
+}
+
+class Event {
+    + Id : int
+    + Title : string
+    + EventTime : DateTime
+    + BranchId : int
+    + CreatorId : int
+    + GameId : int
+}
+
+class InventoryRequest {
+    + Id : int
+    + RequestType : InventoryRequestType
+    + Status : InventoryRequestStatus
+    + Title : string
+    + FromBranchId : int?
+    + ToBranchId : int?
+    + Quantity : int
+    + Amount : decimal
+    + Notes : string?
+    + CreatedAt : DateTime
+    + GameId : int?
+}
+
+' ===== Инфраструктура =====
+
+class AppDbContext {
+    + Games : DbSet<Game>
+    + Users : DbSet<User>
+    + Events : DbSet<Event>
+    + Bookings : DbSet<Booking>
+    + InventoryRequests : DbSet<InventoryRequest>
+    + CheckoutGameAsync(gameId, tableInfo) : Task<bool>
+    + ReturnGameAsync(gameId, isDamaged, condition) : Task<bool>
+    + CreateBookingAsync(userId, type, gameId, ...) : Task<Booking>
+    + AddExpertiseAsync(masterId, gameId) : Task<bool>
+    + CreatePurchaseRequestAsync(title, branchId, ...) : Task<InventoryRequest>
+    + CompletePurchaseRequestAsync(requestId) : Task<bool>
+    + TransferGameAsync(gameId, toBranchId, notes) : Task<bool>
+}
+
+class BranchDirectory <<static>> {
+    + All : IReadOnlyList<BranchInfo>
+    + GetName(branchId : int?) : string
+    + Exists(branchId : int) : bool
+}
+
+' ===== Связи: обход по периметру, без пересечений =====
+
+User "1" -right-> "0..*" Booking : бронирует
+Event "0..*" -right-> "1" Game : тема мероприятия
+User "1" -down-> "0..*" Event : создаёт
+Booking "0..*" -down-> "0..1" Game : предмет брони
+User "*" -down- "*" Game : эксперт
+Game "0..1" -down-> "0..*" InventoryRequest : закупка / перемещение
+
+AppDbContext ..> BranchDirectory : использует
+
+note right of Booking
+  GameId = null для брони стола
+  (BookingType = Table)
+end note
+
+note right of BranchDirectory
+  Отдельной таблицы филиалов нет:
+  Id и название хранятся в справочнике.
+  BranchId в сущностях — ссылка на него.
+end note
+
+note bottom of AppDbContext
+  Управляет всеми сущностями
+  через DbSet<> и методы бизнес-логики.
+end note
+
+' ===== Перечисления =====
+
+enum UserRole {
+    Visitor
+    Admin
+    GameMaster
+    Manager
+}
+
+enum GameStatus {
+    Available
+    Loaned
+    Maintenance
+}
+
+enum GameCondition {
+    Excellent
+    Good
+    Worn
+    Damaged
+}
+
+enum BookingKind {
+    Game
+    Table
+}
+
+enum BookingStatus {
+    Active
+    Completed
+    Cancelled
+}
+
+enum InventoryRequestType {
+    Purchase
+    Transfer
+}
+
+enum InventoryRequestStatus {
+    Planned
+    Completed
+    Cancelled
+}
+
+' ===== Подсказки компоновки (не отображаются) =====
+' Перечисления уложены в три колонки под сущностями, чтобы диаграмма
+' не растягивалась в ширину и помещалась на A2 в альбомной ориентации.
+InventoryRequest -[hidden]down- UserRole
+UserRole -[hidden]right- BookingKind
+BookingKind -[hidden]right- InventoryRequestStatus
+UserRole -[hidden]down- GameStatus
+GameStatus -[hidden]down- GameCondition
+BookingKind -[hidden]down- BookingStatus
+BookingStatus -[hidden]down- InventoryRequestType
+
+@enduml
