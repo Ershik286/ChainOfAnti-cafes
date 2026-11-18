@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace AntiCafe.ORM {
     public class AppDbContext : DbContext {
-        public const string connectionString = "Host=localhost;Port=5432;Database=AntiCafe;Username=Ershik286;Password=CyberBiba227;Include Error Detail=true";
+        public const string connectionString = "Host=localhost;Port=5432;Database=AntiCafe;Username=;Password=;Include Error Detail=true";
 
         public DbSet<Game> Games { get; set; }
         public DbSet<User> Users { get; set; }
