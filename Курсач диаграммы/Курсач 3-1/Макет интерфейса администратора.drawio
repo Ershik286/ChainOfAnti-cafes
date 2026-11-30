@@ -1,0 +1,103 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/28.1.2 Chrome/138.0.7204.243 Electron/37.4.0 Safari/537.36" version="28.1.2">
+  <diagram name="Страница — 1" id="rLYQPqPpivzR_oIwmUIn">
+    <mxGraphModel dx="1722" dy="1008" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-1" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry y="5" width="160" height="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-2" value="Игротека" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="15" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-3" value="Панель филиала" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry y="105" width="160" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-4" value="" style="endArrow=none;html=1;rounded=0;exitX=0;exitY=0.153;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="tI9n0vAtXVxFsxaobLN9-1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="220" y="235" as="sourcePoint" />
+            <mxPoint x="160" y="182" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-5" value="Брони филиала" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry y="215" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-6" value="Каталог игр" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry y="255" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-7" value="Выйти" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry y="365" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-8" value="Администратор" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="75" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-9" value="Учёт игр" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="200" y="25" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-10" value="" style="shape=flexArrow;endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="200" y="130" as="sourcePoint" />
+            <mxPoint x="160" y="129.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-11" value="Всего копий игр" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="70" width="120" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-50" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="700" width="520" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-51" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Активные брони филиала&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="210" y="660" width="110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-52" value="Расписание" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry y="295" width="160" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-57" value="На полке (свободно)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="360" y="70" width="120" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-58" value="Выдано гостям" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="70" width="120" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-59" value="В ремонте" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="70" width="120" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-60" value="" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="195" width="280" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-61" value="" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="510" y="200" width="280" height="195" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-62" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Оформить выдачу гостю&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="210" y="210" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-64" value="Выберите игру" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="255" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-65" value="&lt;font style=&quot;font-size: 14px;&quot;&gt;Принять возврат&lt;/font&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="530" y="215" width="140" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-66" value="Имя гостя" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="305" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-67" value="Состояние после игры" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="305" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-68" value="Выберите игру" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="255" width="240" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-69" value="Выдать коробку" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="250" y="350" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-70" value="Принять на полку" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="550" y="350" width="80" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-71" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="450" width="520" height="205" as="geometry" />
+        </mxCell>
+        <mxCell id="tI9n0vAtXVxFsxaobLN9-72" value="&lt;span style=&quot;font-size: 14px;&quot;&gt;Список игр в филиале&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="210" y="410" width="110" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

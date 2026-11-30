@@ -17,8 +17,8 @@
 
     const PANEL_LINKS = {
         visitor: { href: "visitors.html", label: "📚 Каталог игр" },
-        admin: { href: "admin.html", label: "🔄 Панель филиала" },
-        gamemaster: { href: "gamemaster.html", label: "📅 Мои мероприятия" },
+        admin: { href: "admin.html#branchPanel", label: "🔄 Панель филиала" },
+        gamemaster: { href: "gamemaster.html#events", label: "📅 Мои мероприятия" },
         manager: { href: "manager.html", label: "📊 Управление сетью" }
     };
 
@@ -33,7 +33,6 @@
             { href: "schedule.html", label: "🗓 Расписание" }
         ],
         gamemaster: [
-            { href: "gamemaster.html#expertise", label: "🧠 Моя экспертиза" },
             { href: "visitors.html", label: "📚 Каталог игр" },
             { href: "schedule.html", label: "🗓 Расписание сети" }
         ],
@@ -86,12 +85,20 @@
     const sidebar = document.getElementById("appSidebar") || document.querySelector(".sidebar");
     if (!sidebar) return;
 
+    function normalizeHash() {
+        // На страницах с секциями пустой хэш считаем первой секцией,
+        // чтобы базовая ссылка и секция не подсвечивались одновременно.
+        if (currentFile === "admin.html") return window.location.hash || "#branchPanel";
+        if (currentFile === "gamemaster.html") return window.location.hash || "#events";
+        return window.location.hash;
+    }
+
     function isActive(item) {
         const [path, hash] = item.href.split("#");
         if (path !== currentFile) return false;
 
         if (hash) {
-            return window.location.hash === `#${hash}`;
+            return normalizeHash() === `#${hash}`;
         }
 
         // «Базовая» ссылка на страницу активна, только если не выбрана секция.
@@ -105,7 +112,7 @@
         }).join("");
 
         const panelLinks = panels.map((panel) => {
-            const active = currentFile === panel.href && !window.location.hash ? " active" : "";
+            const active = isActive(panel) ? " active" : "";
             return `<a href="${panel.href}" class="panel-link${active}">${panel.label}</a>`;
         }).join("");
 
