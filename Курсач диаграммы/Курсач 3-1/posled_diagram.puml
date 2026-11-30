@@ -1,0 +1,82 @@
+@startuml
+' Диаграмма последовательности: создание мероприятия игромастером.
+' Участники — крупные части системы; детали кода опущены.
+' autonumber даёт удобные шаги для описания бизнес-процесса.
+
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 110
+skinparam noteFontStyle italic
+skinparam responseMessageBelowArrow true
+
+autonumber
+
+title Создание мероприятия игромастером
+
+actor "Игромастер" as GM
+
+box "Фронтенд" #E3F2FD
+  boundary "Панель игромастера\n(HTML)" as UI
+  control "Логика формы\n(JavaScript)" as Form
+  entity "Сессия\n(localStorage)" as Session
+end box
+
+box "Бэкенд" #E8F5E9
+  control "HTTP-клиент\n(ApiService)" as Api
+  boundary "REST API\nGameMastersController" as Ctrl
+  entity "Слой данных\n(AppDbContext)" as Repo
+  database "PostgreSQL" as DB
+end box
+
+GM -> UI : Открыть панель
+UI -> Session : Прочитать currentUser (id, branchId)
+Session --> UI : Данные пользователя
+
+GM -> UI : Выбрать игру, ввести название, дату и время
+UI -> Form : Отправить форму
+Form -> Form : Проверить заполнение полей
+Form -> Api : createEvent(creatorId, branchId, gameId,\ntitle, eventTime)
+
+Api -> Ctrl : POST /api/gamemaster/create-event\n(параметры запроса)
+Ctrl -> Repo : GetGameAsync(gameId)
+Repo -> DB : SELECT из Games
+DB --> Repo : Игра
+Repo --> Ctrl : Игра найдена
+
+Ctrl -> Repo : CreateEventAsync(creatorId, gameId,\ntitle, eventTime, branchId)
+Repo -> DB : SELECT из Users по creatorId
+DB --> Repo : Пользователь с ролями
+
+alt Нет роли GameMaster или чужой филиал
+  Repo --> Ctrl : InvalidOperationException
+  Ctrl --> Api : 400 Bad Request
+  Api --> Form : Ошибка
+  Form --> GM : Причина отказа
+else Проверки пройдены
+  Repo -> DB : INSERT INTO Events
+  DB --> Repo : Id мероприятия
+  Repo --> Ctrl : Созданное мероприятие
+  Ctrl --> Api : 200 OK (данные мероприятия)
+  Api --> Form : Успешный ответ
+  Form --> GM : «Мероприятие опубликовано»
+  Form -> Form : Сбросить форму
+
+  Form -> Api : getEvents(branchId)
+  Api -> Ctrl : GET /api/gamemaster/events
+  Ctrl -> Repo : GetEventsAsync(branchId)
+  Repo -> DB : SELECT Events + Games + Users
+  DB --> Repo : Список мероприятий
+  Repo --> Ctrl : Список Event
+  Ctrl --> Api : 200 OK (список DTO)
+  Api --> Form : Актуальный список
+  Form -> UI : Перерисовать карточки
+  UI --> GM : Новое мероприятие в расписании
+end
+
+note over Repo, DB
+  Роль проверяется через HasRole(GameMaster):
+  игромастер может совмещать другие роли,
+  но создавать события только в своём филиале.
+end note
+
+@enduml
