@@ -51,6 +51,14 @@ window.ApiService = {
         });
     },
 
+    register: async (data) => {
+        return await apiRequest(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+    },
+
     // ============ Каталог ============
     // Публичный каталог: только игры, доступные во всей сети.
     getGames: async (branchId = null) => {

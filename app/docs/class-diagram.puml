@@ -17,8 +17,9 @@ class User {
     + Id : int
     + Name : string
     + Password : string
-    + Role : UserRole
+    + Roles : List<UserRole>
     + BranchId : int?
+    + HasRole(role : UserRole) : bool
     + AddExpertGame(game : Game) : void
     + RemoveExpertGame(game : Game) : void
 }

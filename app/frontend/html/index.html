@@ -19,20 +19,42 @@
                     <label for="password">Пароль</label>
                     <input type="password" id="password" required placeholder="Введите пароль..." value="1234">
                 </div>
-                <div class="form-group">
-                    <label for="role">Ваша роль</label>
-                    <select id="role">
-                        <option value="visitor">Посетитель (Каталог игр)</option>
-                        <option value="admin">Администратор филиала</option>
-                        <option value="gamemaster" selected>Игромастер</option>
-                        <option value="manager">Менеджер сети</option>
-                    </select>
-                </div>
                 <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Войти</button>
             </form>
-            <p style="margin-top: 15px; font-size: 12px; color: #64748b; text-align: center;">
-                Демо-пароль для всех ролей: <b>1234</b>
-            </p>
+
+            <form id="registerForm" hidden>
+                <div class="form-group">
+                    <label for="regUsername">Имя пользователя</label>
+                    <input type="text" id="regUsername" required maxlength="100" placeholder="Введите имя..." autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Пароль</label>
+                    <input type="password" id="regPassword" required minlength="4" placeholder="Минимум 4 символа" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="regPasswordConfirm">Подтверждение пароля</label>
+                    <input type="password" id="regPasswordConfirm" required minlength="4" placeholder="Повторите пароль" autocomplete="new-password">
+                </div>
+                <fieldset class="role-fieldset">
+                    <legend>Роли (можно выбрать несколько)</legend>
+                    <label class="role-check"><input type="checkbox" name="regRoles" value="visitor" checked> Посетитель</label>
+                    <label class="role-check"><input type="checkbox" name="regRoles" value="admin"> Администратор филиала</label>
+                    <label class="role-check"><input type="checkbox" name="regRoles" value="gamemaster"> Игромастер</label>
+                    <label class="role-check"><input type="checkbox" name="regRoles" value="manager"> Менеджер сети</label>
+                </fieldset>
+                <div class="form-group">
+                    <label for="regBranch">Филиал</label>
+                    <select id="regBranch"><option value="">Вся сеть (без филиала)</option></select>
+                </div>
+                <p class="form-hint">Администратору и игромастеру нужно выбрать филиал.</p>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Создать аккаунт</button>
+            </form>
+
+            <div class="auth-switch">
+                <span id="authToggleText">Нет аккаунта?</span>
+                <button type="button" id="authToggleButton" class="link-button">Зарегистрироваться</button>
+            </div>
+            <p class="auth-note">Демо-пароль для всех ролей: <b>1234</b></p>
         </div>
     </div>
     <!-- Сначала подключаем сетевой слой, затем логику формы -->

@@ -1,7 +1,8 @@
 window.ApiMock = {
-    login: async (username, role) => {
+    // Роль в моке не передаётся: как и в реальном API, она определяется учётной записью.
+    login: async (username) => {
         await new Promise(r => setTimeout(r, 200));
-        return { success: true, user: { username, role, branchId: 1, branchName: "Центральный филиал" } };
+        return { success: true, user: { username, roles: ["visitor"], branchId: 1, branchName: "Центральный филиал" } };
     },
 
     getGames: async () => {

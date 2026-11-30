@@ -5,6 +5,13 @@ namespace AntiCafe.API.Dtos {
     /// <summary>Данные формы входа.</summary>
     public sealed record LoginRequest(string? Username, string? Password);
 
+    /// <summary>Данные формы регистрации: пользователь может выбрать несколько ролей сразу.</summary>
+    public sealed record RegisterRequest(
+        string? Username,
+        string? Password,
+        List<string>? Roles,
+        int? BranchId);
+
     /// <summary>Игра в ответах API (enum статуса отдаём строкой).</summary>
     public sealed record GameDto(
         int Id,

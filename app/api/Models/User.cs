@@ -12,19 +12,48 @@
         public string Password { get; set; } = string.Empty;
         public bool IsActive { get; set; } = false;
         public DateOnly DateLastActive { get; set; }
-        public UserRole Role { get; set; } = UserRole.Visitor;
+
+        // Пользователь может совмещать несколько ролей: например, быть
+        // игромастером, администратором и менеджером одновременно.
+        public List<UserRole> Roles { get; set; } = new() { UserRole.Visitor };
 
         public int? BranchId { get; set; }
 
+        // Чем шире полномочия, тем выше приоритет роли при входе в систему.
+        private static readonly UserRole[] PrimaryRoleOrder = {
+            UserRole.Manager, UserRole.Admin, UserRole.GameMaster, UserRole.Visitor
+        };
+
         public User() { }
 
-        public User(string name, string password, UserRole role, int? branchId = null) {
+        public User(string name, string password, UserRole role, int? branchId = null)
+            : this(name, password, new[] { role }, branchId) { }
+
+        public User(string name, string password, IEnumerable<UserRole> roles, int? branchId = null) {
             Name = name;
             Password = password;
-            Role = role;
+            Roles = NormalizeRoles(roles);
             BranchId = branchId;
             DateLastActive = DateOnly.FromDateTime(DateTime.Now);
         }
+
+        /// <summary>Убирает повторы и роль Visitor, если назначена хотя бы одна рабочая роль.</summary>
+        public static List<UserRole> NormalizeRoles(IEnumerable<UserRole>? roles) {
+            var result = (roles ?? Enumerable.Empty<UserRole>())
+                .Distinct()
+                .ToList();
+
+            if (result.Count > 1) {
+                result.Remove(UserRole.Visitor);
+            }
+
+            return result.Count == 0 ? new List<UserRole> { UserRole.Visitor } : result;
+        }
+
+        public bool HasRole(UserRole role) => Roles.Contains(role);
+
+        /// <summary>Основная роль для выбора стартовой страницы после входа.</summary>
+        public UserRole PrimaryRole => PrimaryRoleOrder.FirstOrDefault(Roles.Contains);
 
         private readonly List<Game> _masteredGames = new List<Game>();
 
@@ -33,7 +62,7 @@
             if (game == null)
                 throw new ArgumentNullException(nameof(game));
 
-            if (this.Role != UserRole.GameMaster) {
+            if (!HasRole(UserRole.GameMaster)) {
                 throw new InvalidOperationException(
                     "Только пользователи с ролью Игромастер могут владеть экспертными играми.");
             }

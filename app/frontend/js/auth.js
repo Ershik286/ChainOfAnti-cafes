@@ -1,5 +1,6 @@
-// Логика страницы входа. Роль определяет backend, а не выпадающий список:
-// список нужен только для быстрого заполнения демо-аккаунта.
+// Логика страниц входа и регистрации. Вход только по логину и паролю:
+// роли пользователя определяет backend по учётной записи.
+// Пользователь может иметь несколько ролей сразу — для стартовой страницы берём главную.
 (() => {
     const ROLE_PAGES = {
         visitor: "visitors.html",
@@ -8,46 +9,138 @@
         manager: "manager.html"
     };
 
-    const DEMO_ACCOUNTS = {
-        visitor: { username: "Гость", password: "1234" },
-        admin: { username: "Администратор", password: "1234" },
-        gamemaster: { username: "Игромастер Алекс", password: "1234" },
-        manager: { username: "Менеджер Сети", password: "1234" }
-    };
+    const ROLE_PRIORITY = ["manager", "admin", "gamemaster", "visitor"];
 
-    const form = document.getElementById("loginForm");
-    if (!form) return;
+    const loginForm = document.getElementById("loginForm");
+    if (!loginForm) return;
 
+    const registerForm = document.getElementById("registerForm");
+    const toggleButton = document.getElementById("authToggleButton");
+    const toggleText = document.getElementById("authToggleText");
     const usernameInput = document.getElementById("username");
     const passwordInput = document.getElementById("password");
-    const roleSelect = document.getElementById("role");
+    const regBranch = document.getElementById("regBranch");
 
-    // При выборе роли подставляем демо-аккаунт, чтобы можно было проверить все панели.
-    roleSelect?.addEventListener("change", () => {
-        const demo = DEMO_ACCOUNTS[roleSelect.value];
-        if (!demo) return;
-        usernameInput.value = demo.username;
-        passwordInput.value = demo.password;
+    function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+    }
+
+    function showError(form, message) {
+        let box = form.querySelector(".form-error");
+        if (!box) {
+            box = document.createElement("p");
+            box.className = "form-error";
+            form.appendChild(box);
+        }
+        box.textContent = message;
+    }
+
+    function clearError(form) {
+        const box = form?.querySelector(".form-error");
+        if (box) box.textContent = "";
+    }
+
+    function getUserRoles(user) {
+        if (Array.isArray(user.roles) && user.roles.length) return user.roles;
+        return user.role ? [user.role] : [];
+    }
+
+    function primaryRole(user) {
+        const roles = getUserRoles(user);
+        return ROLE_PRIORITY.find((role) => roles.includes(role)) || roles[0] || "visitor";
+    }
+
+    function finishAuth(user) {
+        localStorage.setItem("currentUser", JSON.stringify(user));
+        const page = ROLE_PAGES[primaryRole(user)];
+        if (!page) {
+            throw new Error(`Неизвестная роль пользователя: ${getUserRoles(user).join(", ")}`);
+        }
+        window.location.href = page;
+    }
+
+    // Филиалы для формы регистрации берём из публичного справочника.
+    async function loadBranches() {
+        if (!regBranch) return;
+        try {
+            const branches = await window.ApiService.getBranches();
+            regBranch.innerHTML = '<option value="">Вся сеть (без филиала)</option>' +
+                branches.map((branch) =>
+                    `<option value="${branch.id}">${escapeHtml(branch.name)}</option>`).join("");
+        } catch (error) {
+            regBranch.innerHTML = '<option value="">Не удалось загрузить филиалы</option>';
+            console.error(error);
+        }
+    }
+
+    loadBranches();
+
+    toggleButton?.addEventListener("click", () => {
+        const registering = registerForm.hidden;
+        loginForm.hidden = registering;
+        registerForm.hidden = !registering;
+        if (toggleText) {
+            toggleText.textContent = registering ? "Уже есть аккаунт?" : "Нет аккаунта?";
+        }
+        toggleButton.textContent = registering ? "Войти" : "Зарегистрироваться";
+        clearError(loginForm);
+        clearError(registerForm);
+        if (registering) regBranch?.focus();
     });
 
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-
-        const username = usernameInput.value.trim();
-        const password = passwordInput.value;
+    loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError(loginForm);
 
         try {
-            const user = await window.ApiService.login(username, password);
-            localStorage.setItem("currentUser", JSON.stringify(user));
-
-            const page = ROLE_PAGES[user.role];
-            if (!page) {
-                throw new Error(`Неизвестная роль пользователя: ${user.role}`);
-            }
-
-            window.location.href = page;
+            const user = await window.ApiService.login(
+                usernameInput.value.trim(),
+                passwordInput.value
+            );
+            finishAuth(user);
         } catch (error) {
-            alert(error.message);
+            showError(loginForm, error.message);
+        }
+    });
+
+    registerForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError(registerForm);
+
+        const username = document.getElementById("regUsername").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const confirmation = document.getElementById("regPasswordConfirm").value;
+        const roles = Array.from(document.querySelectorAll('input[name="regRoles"]:checked'))
+            .map((checkbox) => checkbox.value);
+
+        if (!roles.length) {
+            showError(registerForm, "Выберите хотя бы одну роль.");
+            return;
+        }
+        if (password !== confirmation) {
+            showError(registerForm, "Пароли не совпадают.");
+            return;
+        }
+        if (password.length < 4) {
+            showError(registerForm, "Пароль должен содержать минимум 4 символа.");
+            return;
+        }
+
+        const branchValue = regBranch?.value || "";
+        const payload = {
+            username,
+            password,
+            roles,
+            branchId: branchValue ? Number(branchValue) : null
+        };
+
+        try {
+            const user = await window.ApiService.register(payload);
+            finishAuth(user);
+        } catch (error) {
+            showError(registerForm, error.message);
         }
     });
 })();

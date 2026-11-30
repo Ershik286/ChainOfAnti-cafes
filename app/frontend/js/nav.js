@@ -1,14 +1,12 @@
 // Единая навигация по ролям.
-// Строит боковое меню на всех страницах, поэтому при переходе в каталог
-// пункт «Расписание» и возврат в панель больше не пропадают.
+// Пользователь может совмещать несколько ролей, поэтому меню собирается как
+// объединение разделов всех его ролей: панели и пункты не теряются при переходах.
 (() => {
     const user = JSON.parse(localStorage.getItem("currentUser") || "null");
     const currentFile = window.location.pathname.split("/").pop() || "index.html";
 
-    if (!user || !user.role) {
-        window.location.href = "index.html";
-        return;
-    }
+    // Приоритет определяет, какая панель открывается первой после входа.
+    const ROLE_ORDER = ["manager", "admin", "gamemaster", "visitor"];
 
     const ROLE_LABELS = {
         visitor: "Посетитель",
@@ -48,16 +46,42 @@
         ]
     };
 
-    const panel = PANEL_LINKS[user.role] || PANEL_LINKS.visitor;
-    const items = NAVIGATION[user.role] || NAVIGATION.visitor;
-
-    const userLabel = (() => {
-        if (user.role === "visitor") return `Гость: ${user.username || user.name || "посетитель"}`;
-        if (user.role === "admin") return `Администратор: ${user.branchName || "филиал"}`;
-        if (user.role === "gamemaster") return `${user.username || user.name || "Игромастер"} (${user.branchName || "филиал"})`;
-        if (user.role === "manager") return `${user.username || user.name || "Менеджер"} (вся сеть)`;
-        return user.username || user.name || ROLE_LABELS[user.role] || "Пользователь";
+    // Поддерживаем и новый формат (roles), и старые записи в localStorage (role).
+    const roles = (() => {
+        const raw = Array.isArray(user?.roles) && user.roles.length
+            ? user.roles
+            : (user?.role ? [user.role] : []);
+        const unique = [...new Set(raw.filter(Boolean))];
+        const primary = ROLE_ORDER.find((role) => unique.includes(role)) || unique[0];
+        return primary ? [primary, ...unique.filter((role) => role !== primary)] : [];
     })();
+
+    if (!user || roles.length === 0) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    const roleLabels = roles.map((role) => ROLE_LABELS[role] || role);
+    const panels = ROLE_ORDER
+        .filter((role) => roles.includes(role))
+        .map((role) => PANEL_LINKS[role]);
+
+    // Объединяем пункты всех ролей и убираем повторные ссылки.
+    const items = [];
+    const seenLinks = new Set();
+    ROLE_ORDER.forEach((role) => {
+        if (!roles.includes(role)) return;
+        (NAVIGATION[role] || []).forEach((item) => {
+            if (seenLinks.has(item.href)) return;
+            seenLinks.add(item.href);
+            items.push(item);
+        });
+    });
+
+    const branchNote = user.branchName && user.branchName !== "Вся сеть"
+        ? ` (${user.branchName})`
+        : "";
+    const userLabel = `${user.username || user.name || "пользователь"} — ${roleLabels.join(" · ")}${branchNote}`;
 
     const sidebar = document.getElementById("appSidebar") || document.querySelector(".sidebar");
     if (!sidebar) return;
@@ -80,14 +104,17 @@
             return `<a href="${item.href}" class="${active.trim()}">${item.label}</a>`;
         }).join("");
 
-        const panelActive = currentFile === panel.href && !window.location.hash ? " active" : "";
+        const panelLinks = panels.map((panel) => {
+            const active = currentFile === panel.href && !window.location.hash ? " active" : "";
+            return `<a href="${panel.href}" class="panel-link${active}">${panel.label}</a>`;
+        }).join("");
 
         sidebar.innerHTML = `
-            <div class="brand">🎲 ${user.role === "manager" ? "Игротека Сеть" : "Игротека"}</div>
+            <div class="brand">🎲 ${roles.includes("manager") ? "Игротека Сеть" : "Игротека"}</div>
             <div class="user-info">${userLabel}</div>
-            <div class="role-badge">${ROLE_LABELS[user.role] || "Пользователь"}</div>
+            <div class="role-badge">${roleLabels.join(" · ")}</div>
             <nav>
-                <a href="${panel.href}" class="panel-link${panelActive}">${panel.label}</a>
+                ${panelLinks}
                 <div class="nav-separator"></div>
                 ${links}
                 <div class="nav-separator"></div>

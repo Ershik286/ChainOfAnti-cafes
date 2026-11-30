@@ -70,7 +70,19 @@ namespace AntiCafe.ORM.Data {
                 "Ассоциативная игра с яркими иллюстрациями для большой компании.",
                 "1. Ведущий загадывает ассоциацию к своей карте. 2. Игроки выкладывают похожие карты. " +
                 "3. Все голосуют за карту ведущего. 4. Очки получают автор угаданной карты и те, кто правильно проголосовал.",
-                2400)
+                2400),
+            ["Wingspan"] = new(
+                "Стратегия", 1, 5, 70,
+                "Стратегия про птиц: привлекайте пернатых в свои заповедники и набирайте очки за карточки и цели.",
+                "1. Каждый ход выбирайте одно из трёх действий. 2. Привлекайте птиц в лес, луг или болото. " +
+                "3. Выполняйте цели сезона и открывайте новые карты. 4. Побеждает игрок с наибольшим числом очков.",
+                4500, GameCondition.Excellent),
+            ["Azul"] = new(
+                "Абстрактная", 2, 4, 35,
+                "Абстрактная игра с красивыми плитками: выкладывайте узоры на доске и следите за запретами соседей.",
+                "1. Берите плитки из предложенных рядов. 2. Выкладывайте их по строкам своей доски без повторов цвета. " +
+                "3. Заполненные строки приносят очки, лишние плитки дают штраф. 4. Побеждает игрок с наибольшим счётом.",
+                4500, GameCondition.Excellent)
         };
 
         public static async Task InitializeAsync(AppDbContext db) {
@@ -180,9 +192,35 @@ namespace AntiCafe.ORM.Data {
                 );
 
                 CREATE INDEX IF NOT EXISTS "IX_InventoryRequests_GameId" ON "InventoryRequests" ("GameId");
+
+                -- Роли пользователя хранятся массивом: один человек может совмещать несколько ролей.
+                ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "Roles" jsonb NOT NULL DEFAULT '["Visitor"]'::jsonb;
                 """;
 
             await db.Database.ExecuteSqlRawAsync(sql);
+
+            // Переносим значения старой одиночной колонки Role в массив Roles (однократно).
+            var hasLegacyRoleColumn = await db.Database.SqlQueryRaw<int>(
+                """
+                SELECT COUNT(*)::int AS "Value"
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = 'Users'
+                  AND column_name = 'Role'
+                """).SingleAsync() > 0;
+
+            if (hasLegacyRoleColumn) {
+                await db.Database.ExecuteSqlRawAsync(
+                    """
+                    UPDATE "Users"
+                    SET "Roles" = jsonb_build_array("Role")
+                    WHERE "Roles" = '["Visitor"]'::jsonb
+                      AND "Role" IS NOT NULL
+                      AND "Role" <> 'Visitor';
+
+                    ALTER TABLE "Users" DROP COLUMN "Role";
+                    """);
+            }
         }
 
         private static async Task ApplyDemoMetadataAsync(AppDbContext db) {
@@ -278,8 +316,9 @@ namespace AntiCafe.ORM.Data {
                 Status = InventoryRequestStatus.Planned,
                 Title = "Wingspan",
                 ToBranchId = 2,
-                Quantity = 2,
-                Amount = 9000,
+                // Одна копия: закупка двух одинаковых игр в один филиал создавала дубли в каталоге.
+                Quantity = 1,
+                Amount = 4500,
                 Notes = "Планируется закупка в филиал на Ленина",
                 CreatedAt = DateTime.UtcNow
             });

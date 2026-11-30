@@ -2,14 +2,26 @@
 using AntiCafe.ORM.Class;
 using AntiCafe.ORM.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace AntiCafe.ORM {
     public class AppDbContext : DbContext {
-        public const string connectionString = "Host=localhost;Port=5432;Database=AntiCafe;Username=;Password=;Include Error Detail=true";
+        public const string connectionString = "Host=localhost;Port=5432;Database=AntiCafe;Username=Ershik286;Password=CyberBiba227;Include Error Detail=true";
+
+        private static readonly JsonSerializerOptions RolesJsonOptions = new() {
+            Converters = { new JsonStringEnumConverter() }
+        };
+
+        private static readonly ValueComparer<List<UserRole>> RolesComparer = new(
+            (left, right) => left != null && right != null && left.SequenceEqual(right),
+            roles => roles.Aggregate(0, (hash, role) => HashCode.Combine(hash, (int)role)),
+            roles => new List<UserRole>(roles));
 
         public DbSet<Game> Games { get; set; }
         public DbSet<User> Users { get; set; }
@@ -36,7 +48,15 @@ namespace AntiCafe.ORM {
                 entity.Property(e => e.Id).ValueGeneratedOnAdd();
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
                 entity.Property(e => e.Password).IsRequired();
-                entity.Property(e => e.Role).HasConversion<string>();
+                entity.Property(e => e.Roles)
+                      .HasColumnType("jsonb")
+                      .HasConversion(
+                          roles => JsonSerializer.Serialize(roles, RolesJsonOptions),
+                          json => JsonSerializer.Deserialize<List<UserRole>>(json, RolesJsonOptions)
+                                  ?? new List<UserRole> { UserRole.Visitor })
+                      .Metadata.SetValueComparer(RolesComparer);
+                // Вычисляемое свойство, в базе не хранится.
+                entity.Ignore(e => e.PrimaryRole);
                 entity.Property(e => e.BranchId);
 
                 // Настройка связи многие-со-многим для экспертных игр
@@ -365,7 +385,7 @@ namespace AntiCafe.ORM {
         // Создать игротеку/турнир с проверкой Бизнес-правила
         public async Task<Event> CreateEventAsync(int creatorId, int gameId, string title, DateTime eventTime, int branchId) {
             var user = await Users.FindAsync(creatorId);
-            if (user == null || user.Role != UserRole.GameMaster) {
+            if (user == null || !user.HasRole(UserRole.GameMaster)) {
                 throw new InvalidOperationException("Только зарегистрированный Игромастер может создавать события.");
             }
 
