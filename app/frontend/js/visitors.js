@@ -94,6 +94,7 @@ function renderCatalog() {
         card.className = "game-card";
         card.innerHTML = `
             <div class="game-card-cover">
+                <img class="game-cover-img" src="../images/game-cover.png" alt="" onerror="this.remove()">
                 <span class="game-genre-badge">${escapeHtml(game.genre || "Настольная игра")}</span>
                 <span class="game-cover-icon">🎲</span>
             </div>

@@ -117,7 +117,10 @@
         }).join("");
 
         sidebar.innerHTML = `
-            <div class="brand">🎲 ${roles.includes("manager") ? "Игротека Сеть" : "Игротека"}</div>
+            <div class="brand">
+                <img src="../images/logo.png" alt="Логотип" class="brand-logo" onerror="this.style.display='none'">
+                <span>🎲 ${roles.includes("manager") ? "Игротека Сеть" : "Игротека"}</span>
+            </div>
             <div class="user-info">${userLabel}</div>
             <div class="role-badge">${roleLabels.join(" · ")}</div>
             <nav>

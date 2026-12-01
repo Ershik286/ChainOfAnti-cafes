@@ -1,8 +1,4 @@
 @startuml
-' Диаграмма последовательности: создание мероприятия игромастером.
-' Участники — крупные части системы; детали кода опущены.
-' autonumber даёт удобные шаги для описания бизнес-процесса.
-
 skinparam shadowing false
 skinparam sequenceMessageAlign center
 skinparam maxMessageSize 110
@@ -19,10 +15,10 @@ box "Фронтенд" #E3F2FD
   boundary "Панель игромастера\n(HTML)" as UI
   control "Логика формы\n(JavaScript)" as Form
   entity "Сессия\n(localStorage)" as Session
+  control "HTTP-клиент\n(ApiService)" as Api
 end box
 
 box "Бэкенд" #E8F5E9
-  control "HTTP-клиент\n(ApiService)" as Api
   boundary "REST API\nGameMastersController" as Ctrl
   entity "Слой данных\n(AppDbContext)" as Repo
   database "PostgreSQL" as DB
@@ -46,6 +42,7 @@ Repo --> Ctrl : Игра найдена
 Ctrl -> Repo : CreateEventAsync(creatorId, gameId,\ntitle, eventTime, branchId)
 Repo -> DB : SELECT из Users по creatorId
 DB --> Repo : Пользователь с ролями
+Repo -> Repo : Проверить роль GameMaster и филиал
 
 alt Нет роли GameMaster или чужой филиал
   Repo --> Ctrl : InvalidOperationException

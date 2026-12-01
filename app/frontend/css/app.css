@@ -15,9 +15,64 @@ body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: ro
 .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: white; }
 
 /* Авторизация */
-.auth-wrapper { display: flex; width: 100vw; height: 100vh; background: #e2e8f0; }
-.auth-container { margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 400px; }
-.auth-container h2 { margin-bottom: 20px; color: #2c3e50; text-align: center; }
+.auth-wrapper {
+    display: flex;
+    width: 100vw;
+    min-height: 100vh;
+    padding: 24px;
+    background-color: #1e293b;
+    background-image: url('../images/auth-bg.jpg');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: min(512px, calc(100vw - 48px)) min(512px, calc(100vw - 48px));
+    position: relative;
+    overflow: auto;
+}
+.auth-wrapper::before,
+.auth-wrapper::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+.auth-wrapper::before { width: 420px; height: 420px; top: -120px; right: -80px; }
+.auth-wrapper::after { width: 300px; height: 300px; bottom: -100px; left: -60px; }
+.auth-container {
+    margin: auto;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    z-index: 2;
+    backdrop-filter: blur(8px);
+    animation: authAppear 0.7s cubic-bezier(.2,.8,.2,1) both;
+}
+.auth-container h2 { margin-bottom: 20px; color: #1e293b; text-align: center; }
+.auth-logo {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 10px auto;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+    animation: floatY 4s ease-in-out infinite;
+}
+.auth-decor {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.25));
+}
+.auth-decor-left { left: 6%; top: 12%; animation: floatY 6s ease-in-out infinite; }
+.auth-decor-right { right: 7%; bottom: 14%; animation: floatY 7s ease-in-out infinite reverse; width: 110px; height: 110px; }
 
 /* Форма регистрации и переключение между входами */
 [hidden] { display: none !important; }
@@ -34,7 +89,8 @@ body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: ro
 
 /* Боковое меню (Десктоп) */
 .sidebar { width: 260px; background-color: #1e293b; color: white; display: flex; flex-direction: column; padding: 20px 0; flex-shrink: 0; }
-.sidebar .brand { padding: 0 20px 15px 20px; font-size: 20px; font-weight: bold; border-bottom: 1px solid #334155; margin-bottom: 15px; }
+.sidebar .brand { padding: 0 20px 15px 20px; font-size: 20px; font-weight: bold; border-bottom: 1px solid #334155; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+.sidebar .brand-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25)); }
 .sidebar .user-info { padding: 0 20px 15px 20px; font-size: 13px; color: #94a3b8; border-bottom: 1px solid #334155; margin-bottom: 15px; }
 .sidebar nav a { display: block; color: #cbd5e1; padding: 12px 20px; text-decoration: none; font-size: 15px; border-left: 4px solid transparent; }
 .sidebar nav a:hover, .sidebar nav a.active { background-color: #334155; color: white; border-left-color: #3498db; }
@@ -45,7 +101,8 @@ header h1 { color: #1e293b; font-size: 24px; margin-bottom: 20px; }
 
 /* Адаптивные сетки */
 .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-.game-card { background: white; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #f1f5f9; }
+.game-card { background: white; border-radius: 10px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; border: 1px solid #f1f5f9; transition: transform 0.25s ease, box-shadow 0.25s ease; animation: cardAppear 0.45s ease both; }
+.game-card:hover { transform: translateY(-6px); box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.18); }
 .game-card img { width: 100%; height: 160px; background-color: #cbd5e1; object-fit: cover; }
 .game-card-body { padding: 15px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
 .game-title { font-size: 18px; font-weight: bold; color: #1e293b; margin-bottom: 6px; }
@@ -173,9 +230,21 @@ header h1 { color: #1e293b; font-size: 24px; margin-bottom: 20px; }
     justify-content: center;
     text-align: center;
     padding: 15px;
+    overflow: hidden;
 }
-.game-cover-title { font-size: 18px; font-weight: 700; line-height: 1.25; }
-.game-cover-icon { font-size: 46px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+.game-cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+}
+.game-card:hover .game-cover-img { transform: scale(1.06); opacity: 0.58; }
+.game-cover-title { font-size: 18px; font-weight: 700; line-height: 1.25; position: relative; z-index: 1; }
+.game-cover-icon { font-size: 46px; line-height: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); position: relative; z-index: 1; }
+.game-genre-badge { z-index: 1; }
 .game-genre-badge {
     position: absolute;
     top: 10px;
@@ -399,5 +468,77 @@ header h1 { color: #1e293b; font-size: 24px; margin-bottom: 20px; }
     .sidebar .role-badge { margin: 0 15px 8px 15px; }
     .nav-logout { width: calc(100% - 30px); margin-left: 15px; }
     .nav-separator { margin: 8px 15px; }
+}
+
+/* ===== Анимации и визуальные улучшения ===== */
+@keyframes authAppear {
+    from { opacity: 0; transform: translateY(24px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes cardAppear {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+@keyframes modalPop {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.main-content > * { animation: fadeInUp 0.45s ease both; }
+.main-content > *:nth-child(2) { animation-delay: 0.05s; }
+.main-content > *:nth-child(3) { animation-delay: 0.1s; }
+.main-content > *:nth-child(4) { animation-delay: 0.15s; }
+
+.stat-card, .panel-card, .event-card, .data-table, .table-container, .filter-bar {
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.stat-card:hover, .panel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.18);
+}
+.event-card:hover {
+    transform: translateX(3px);
+    box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.2);
+}
+
+.btn { transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease; }
+.btn:hover { box-shadow: 0 8px 18px -10px rgba(52, 152, 219, 0.7); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn-success:hover { box-shadow: 0 8px 18px -10px rgba(46, 204, 113, 0.7); }
+.btn-danger:hover { box-shadow: 0 8px 18px -10px rgba(231, 76, 60, 0.7); }
+
+.sidebar nav a { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, padding-left 0.2s ease; }
+.sidebar nav a:hover { padding-left: 24px; }
+
+.data-table tbody tr { transition: background-color 0.15s ease; }
+.data-table tbody tr:hover { background-color: #f8fafc; }
+
+.modal-overlay.open .modal { animation: modalPop 0.25s ease both; }
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.18);
+}
+
+.empty-state {
+    background: linear-gradient(180deg, #ffffff, #f8fafc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
