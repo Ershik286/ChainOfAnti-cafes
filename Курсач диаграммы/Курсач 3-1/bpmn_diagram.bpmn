@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Assortment" targetNamespace="http://bpmn.io/schema/bpmn" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.33.1">
+  <bpmn:collaboration id="Collab_1">
+    <bpmn:participant id="Participant_1" name="Сеть анти-кафе AntiCafe" processRef="Process_Assortment" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Assortment" name="Управление ассортиментом и пополнением игротеки" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Branch" name="Филиал / Игромастер">
+        <bpmn:flowNodeRef>Start_Need</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CheckStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CreateRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifyBranch</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Done</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Rework</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Expert" name="Эксперт / Игромастер-эксперт">
+        <bpmn:flowNodeRef>Task_ReceiveRequest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Expertise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ExpertiseOK</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Rejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Purchase</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ApprovePurchase</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Manager" name="Менеджер сети">
+        <bpmn:flowNodeRef>Task_ReceiveApproved</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_RequestType</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ApproveMove</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Move</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_UpdateCatalog</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Need" name="Требуется пополнение / изменение ассортимента">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_CheckStock" name="Проверить остатки игр и копий в филиале">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_CreateRequest" name="Сформировать заявку (закупка / перемещение)">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:incoming>Flow_02oquir</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:receiveTask id="Task_ReceiveRequest" name="Получить заявку">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:userTask id="Task_Expertise" name="Провести экспертизу игры / копии">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_ExpertiseOK" name="Экспертиза одобрена?">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Rejected" name="Заявка отклонена">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Purchase" name="Оформить закупку игры">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:receiveTask id="Task_NotifyBranch" name="Получить уведомление об обновлении">
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Need" targetRef="Task_CheckStock" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckStock" targetRef="Task_CreateRequest" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CreateRequest" targetRef="Task_SendRequest" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SendRequest" targetRef="Task_ReceiveRequest" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_ReceiveRequest" targetRef="Task_Expertise" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Expertise" targetRef="Gateway_ExpertiseOK" />
+    <bpmn:sequenceFlow id="Flow_7" name="Да" sourceRef="Gateway_ExpertiseOK" targetRef="Task_ReceiveApproved">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">expertiseApproved == true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_8" name="Отклонить" sourceRef="Gateway_ExpertiseOK" targetRef="End_Rejected">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">decision == 'REJECT'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_9" name="На доработку" sourceRef="Gateway_ExpertiseOK" targetRef="Task_Rework">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">decision == 'REWORK'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_ReceiveApproved" targetRef="Gateway_RequestType" />
+    <bpmn:sequenceFlow id="Flow_12" name="Закупка" sourceRef="Gateway_RequestType" targetRef="Task_ApprovePurchase">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">requestType == 'PURCHASE'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_15" name="Перемещение" sourceRef="Gateway_RequestType" targetRef="Task_ApproveMove">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">requestType == 'MOVE'</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_ApprovePurchase" targetRef="Task_Purchase" />
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="Task_Purchase" targetRef="Task_UpdateCatalog" />
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="Task_ApproveMove" targetRef="Task_Move" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_Move" targetRef="Task_UpdateCatalog" />
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Task_UpdateCatalog" targetRef="End_Done" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_NotifyBranch" targetRef="End_Done" />
+    <bpmn:endEvent id="End_Done" name="Ассортимент обновлён">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:receiveTask id="Task_ReceiveApproved" name="Получить одобренную заявку">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="Gateway_RequestType" name="Тип заявки?">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_ApprovePurchase" name="Согласовать бюджет и закупку">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_SendRequest" name="Отправить заявку на экспертизу">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Task_Rework" name="Вернуть заявку на доработку">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_02oquir</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_02oquir" sourceRef="Task_Rework" targetRef="Task_CreateRequest" />
+    <bpmn:userTask id="Task_ApproveMove" name="Согласовать перемещение между филиалами">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_Move" name="Оформить перемещение копии">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_UpdateCatalog" name="Обновить каталог игр и копий в БД AntiCafe">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collab_1">
+      <bpmndi:BPMNShape id="Participant_1_di" bpmnElement="Participant_1" isHorizontal="true">
+        <dc:Bounds x="120" y="80" width="1660" height="760" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Manager_di" bpmnElement="Lane_Manager" isHorizontal="true">
+        <dc:Bounds x="150" y="520" width="1630" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Expert_di" bpmnElement="Lane_Expert" isHorizontal="true">
+        <dc:Bounds x="150" y="300" width="1630" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Branch_di" bpmnElement="Lane_Branch" isHorizontal="true">
+        <dc:Bounds x="150" y="80" width="1630" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Need_di" bpmnElement="Start_Need">
+        <dc:Bounds x="200" y="130" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CheckStock_di" bpmnElement="Task_CheckStock">
+        <dc:Bounds x="290" y="108" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CreateRequest_di" bpmnElement="Task_CreateRequest">
+        <dc:Bounds x="460" y="108" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveRequest_di" bpmnElement="Task_ReceiveRequest">
+        <dc:Bounds x="820" y="328" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Expertise_di" bpmnElement="Task_Expertise">
+        <dc:Bounds x="980" y="328" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ExpertiseOK_di" bpmnElement="Gateway_ExpertiseOK" isMarkerVisible="true">
+        <dc:Bounds x="1150" y="343" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1110" y="393" width="59" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Rejected_di" bpmnElement="End_Rejected">
+        <dc:Bounds x="1360" y="350" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Purchase_di" bpmnElement="Task_Purchase">
+        <dc:Bounds x="1230" y="440" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotifyBranch_di" bpmnElement="Task_NotifyBranch">
+        <dc:Bounds x="1180" y="108" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Done_di" bpmnElement="End_Done">
+        <dc:Bounds x="1360" y="130" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1345" y="166" width="67" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReceiveApproved_di" bpmnElement="Task_ReceiveApproved">
+        <dc:Bounds x="1020" y="540" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RequestType_di" bpmnElement="Gateway_RequestType" isMarkerVisible="true">
+        <dc:Bounds x="935" y="555" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="863" y="573" width="62" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ApprovePurchase_di" bpmnElement="Task_ApprovePurchase">
+        <dc:Bounds x="1020" y="440" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendRequest_di" bpmnElement="Task_SendRequest">
+        <dc:Bounds x="620" y="190" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Rework_di" bpmnElement="Task_Rework">
+        <dc:Bounds x="900" y="215" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ApproveMove_di" bpmnElement="Task_ApproveMove">
+        <dc:Bounds x="1080" y="635" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Move_di" bpmnElement="Task_Move">
+        <dc:Bounds x="1230" y="635" width="120" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_UpdateCatalog_di" bpmnElement="Task_UpdateCatalog">
+        <dc:Bounds x="1420" y="565" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="236" y="148" />
+        <di:waypoint x="290" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="410" y="148" />
+        <di:waypoint x="460" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="580" y="148" />
+        <di:waypoint x="600" y="148" />
+        <di:waypoint x="600" y="230" />
+        <di:waypoint x="620" y="230" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="740" y="230" />
+        <di:waypoint x="790" y="230" />
+        <di:waypoint x="790" y="368" />
+        <di:waypoint x="820" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="940" y="368" />
+        <di:waypoint x="980" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="1100" y="368" />
+        <di:waypoint x="1150" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1175" y="393" />
+        <di:waypoint x="1175" y="580" />
+        <di:waypoint x="1140" y="580" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1183" y="433" width="14" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1200" y="368" />
+        <di:waypoint x="1360" y="368" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1175" y="343" />
+        <di:waypoint x="1175" y="250" />
+        <di:waypoint x="1020" y="250" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1120" y="228" width="70" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1020" y="580" />
+        <di:waypoint x="985" y="580" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="960" y="555" />
+        <di:waypoint x="960" y="475" />
+        <di:waypoint x="1020" y="475" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="939" y="453" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="960" y="605" />
+        <di:waypoint x="960" y="670" />
+        <di:waypoint x="1080" y="670" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="963" y="643" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="1140" y="475" />
+        <di:waypoint x="1230" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="1350" y="475" />
+        <di:waypoint x="1395" y="475" />
+        <di:waypoint x="1395" y="605" />
+        <di:waypoint x="1420" y="605" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="1200" y="670" />
+        <di:waypoint x="1230" y="670" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="1350" y="670" />
+        <di:waypoint x="1480" y="670" />
+        <di:waypoint x="1480" y="645" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1480" y="565" />
+        <di:waypoint x="1480" y="148" />
+        <di:waypoint x="1396" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1300" y="148" />
+        <di:waypoint x="1360" y="148" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02oquir_di" bpmnElement="Flow_02oquir">
+        <di:waypoint x="900" y="250" />
+        <di:waypoint x="830" y="250" />
+        <di:waypoint x="830" y="120" />
+        <di:waypoint x="580" y="120" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
