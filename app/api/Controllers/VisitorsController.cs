@@ -34,6 +34,55 @@ namespace AntiCafe.Controllers {
             return Ok(events.Select(e => e.ToDto()));
         }
 
+        // GET: api/visitors/gamemasters — контакты игромастеров для посетителей
+        [HttpGet("gamemasters")]
+        public async Task<ActionResult<IEnumerable<GameMasterContactDto>>> GetGameMasters() {
+            var masters = await _context.GetGameMastersAsync();
+            return Ok(masters.Select(u => u.ToContactDto()));
+        }
+
+        // GET: api/visitors/support?userId=1 — обращения гостя в техподдержку
+        [HttpGet("support")]
+        public async Task<ActionResult<IEnumerable<SupportRequestDto>>> GetSupportRequests([FromQuery] int userId) {
+            var requests = await _context.GetSupportRequestsAsync(userId: userId);
+            return Ok(requests.Select(r => r.ToDto()));
+        }
+
+        // POST: api/visitors/support?userId=1
+        // Тело запроса: { "subject": "...", "message": "..." }
+        [HttpPost("support")]
+        public async Task<IActionResult> CreateSupportRequest(
+            [FromQuery] int userId,
+            [FromBody] SupportRequestCreate request) {
+
+            if (string.IsNullOrWhiteSpace(request.Subject)) {
+                return BadRequest(new { message = "Укажите тему обращения." });
+            }
+
+            if (request.Subject.Trim().Length > 200) {
+                return BadRequest(new { message = "Тема обращения слишком длинная (максимум 200 символов)." });
+            }
+
+            if (string.IsNullOrWhiteSpace(request.Message)) {
+                return BadRequest(new { message = "Опишите проблему в сообщении." });
+            }
+
+            if (request.Message.Trim().Length > 2000) {
+                return BadRequest(new { message = "Сообщение слишком длинное (максимум 2000 символов)." });
+            }
+
+            try {
+                var created = await _context.CreateSupportRequestAsync(userId, request.Subject, request.Message);
+                return Ok(new {
+                    message = "Обращение отправлено в техподдержку. Мы ответим в личном кабинете.",
+                    created.Id,
+                    created.Status
+                });
+            } catch (InvalidOperationException ex) {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
         // GET: api/visitors/bookings?userId=1 — брони гостя
         [HttpGet("bookings")]
         public async Task<IActionResult> GetBookings([FromQuery] int userId) {
@@ -79,6 +128,28 @@ namespace AntiCafe.Controllers {
             }
 
             return Ok(new { message = "Бронь отменена." });
+        }
+
+        // POST: api/visitors/bookings/5/pay?userId=1 — оплата брони игры
+        [HttpPost("bookings/{id:int}/pay")]
+        public async Task<IActionResult> PayBooking(int id, [FromQuery] int userId) {
+            try {
+                var booking = await _context.PayBookingAsync(id, userId);
+                return Ok(new {
+                    message = $"Бронь оплачена на сумму {booking.Amount:N0} ₽.",
+                    booking.Id,
+                    amount = booking.Amount
+                });
+            } catch (InvalidOperationException ex) {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        // GET: api/visitors/event-messages?userId=1 — сообщения о мероприятиях
+        [HttpGet("event-messages")]
+        public async Task<ActionResult<IEnumerable<EventMessageDto>>> GetEventMessages([FromQuery] int userId) {
+            var messages = await _context.GetEventMessagesForUserAsync(userId);
+            return Ok(messages.Select(m => m.ToDto()));
         }
     }
 }

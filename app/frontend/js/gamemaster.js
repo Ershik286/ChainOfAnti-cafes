@@ -169,6 +169,48 @@ async function fillExpertiseSelect() {
     }
 }
 
+async function fillMessageSelectors() {
+    const eventSelect = document.getElementById("msgEvent");
+    const recipientSelect = document.getElementById("msgRecipient");
+    if (!eventSelect || !recipientSelect) return;
+
+    try {
+        const events = await window.ApiService.getEvents(branchId);
+        const ownEvents = events
+            .filter((ev) => ev.creatorId === currentUser.id)
+            .sort((a, b) => new Date(a.eventTime) - new Date(b.eventTime));
+
+        if (ownEvents.length === 0) {
+            eventSelect.innerHTML = '<option value="">У вас пока нет мероприятий</option>';
+        } else {
+            eventSelect.innerHTML = '<option value="">Выберите мероприятие</option>' + ownEvents
+                .map((ev) => `<option value="${ev.id}">${escapeHtml(ev.title)} · ${formatEventDate(ev.eventTime)}</option>`)
+                .join("");
+        }
+    } catch (error) {
+        eventSelect.innerHTML = `<option value="">${escapeHtml(error.message)}</option>`;
+        console.error(error);
+    }
+
+    try {
+        let participants = await window.ApiService.getEventParticipants(branchId);
+        if (!participants.length) {
+            participants = await window.ApiService.getEventParticipants();
+        }
+
+        if (participants.length === 0) {
+            recipientSelect.innerHTML = '<option value="">Нет посетителей</option>';
+        } else {
+            recipientSelect.innerHTML = '<option value="">Выберите участника</option>' + participants
+                .map((user) => `<option value="${user.id}">${escapeHtml(user.name)}${user.branchName ? " · " + escapeHtml(user.branchName) : ""}</option>`)
+                .join("");
+        }
+    } catch (error) {
+        recipientSelect.innerHTML = `<option value="">${escapeHtml(error.message)}</option>`;
+        console.error(error);
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     currentUser = JSON.parse(localStorage.getItem("currentUser") || "{}");
     branchId = currentUser.branchId ?? null;
@@ -186,8 +228,45 @@ document.addEventListener("DOMContentLoaded", () => {
     loadGameOptions();
     loadEvents();
     loadExpertise();
+    fillMessageSelectors();
 
     document.getElementById("refreshEvents")?.addEventListener("click", loadEvents);
+
+    document.getElementById("messageForm")?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const eventId = Number(document.getElementById("msgEvent").value);
+        const recipientId = Number(document.getElementById("msgRecipient").value);
+        const text = document.getElementById("msgText").value.trim();
+
+        if (!eventId) {
+            alert("Выберите мероприятие.");
+            return;
+        }
+
+        if (!recipientId) {
+            alert("Выберите участника.");
+            return;
+        }
+
+        if (!text) {
+            alert("Введите текст сообщения.");
+            return;
+        }
+
+        try {
+            const response = await window.ApiService.sendEventMessage(
+                eventId,
+                currentUser.id,
+                recipientId,
+                text
+            );
+            event.target.reset();
+            alert(response.message || "Сообщение отправлено участнику.");
+        } catch (error) {
+            alert(error.message);
+        }
+    });
 
     document.getElementById("eventForm")?.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -220,6 +299,7 @@ document.addEventListener("DOMContentLoaded", () => {
             event.target.reset();
             if (dateInput) dateInput.min = new Date().toISOString().split("T")[0];
             await loadEvents();
+            await fillMessageSelectors();
         } catch (error) {
             alert(error.message);
         }
@@ -234,6 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             await window.ApiService.deleteEvent(Number(button.dataset.delete), currentUser.id);
             await loadEvents();
+            await fillMessageSelectors();
         } catch (error) {
             alert(error.message);
         }

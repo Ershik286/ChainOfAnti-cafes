@@ -25,6 +25,8 @@
     const NAVIGATION = {
         visitor: [
             { href: "visitors.html#myBookings", label: "🎟 Мои брони" },
+            { href: "visitors.html#gamemasters", label: "🧑‍🏫 Игромастеры" },
+            { href: "visitors.html#support", label: "🛟 Техподдержка" },
             { href: "schedule.html", label: "🗓 Расписание" }
         ],
         admin: [
@@ -40,6 +42,7 @@
             { href: "manager.html#branchesSection", label: "🏢 Филиалы" },
             { href: "manager.html#purchasesSection", label: "📦 Закупки" },
             { href: "manager.html#catalogSection", label: "🗂 Каталог и перемещение" },
+            { href: "manager.html#supportSection", label: "🛟 Техподдержка" },
             { href: "visitors.html", label: "📚 Каталог игр" },
             { href: "schedule.html", label: "🗓 Расписание" }
         ]

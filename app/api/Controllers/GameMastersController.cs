@@ -95,5 +95,40 @@ namespace AntiCafe.API.Controllers {
 
             return Ok(new { message = "Игра убрана из списка экспертизы." });
         }
+
+        // GET: api/gamemaster/participants?branchId=1 — посетители для сообщений
+        [HttpGet("participants")]
+        public async Task<ActionResult<IEnumerable<EventParticipantDto>>> GetParticipants([FromQuery] int? branchId = null) {
+            var users = await _context.GetEventParticipantsAsync(branchId);
+            return Ok(users.Select(u => u.ToParticipantDto()));
+        }
+
+        // POST: api/gamemaster/events/5/message?creatorId=3&recipientId=1
+        // Тело запроса: { "text": "..." }
+        [HttpPost("events/{id:int}/message")]
+        public async Task<IActionResult> SendEventMessage(
+            int id,
+            [FromQuery] int creatorId,
+            [FromQuery] int recipientId,
+            [FromBody] EventMessageCreate request) {
+
+            if (string.IsNullOrWhiteSpace(request.Text)) {
+                return BadRequest(new { message = "Введите текст сообщения." });
+            }
+
+            if (request.Text.Trim().Length > 1000) {
+                return BadRequest(new { message = "Сообщение слишком длинное (максимум 1000 символов)." });
+            }
+
+            try {
+                var message = await _context.SendEventMessageAsync(id, creatorId, recipientId, request.Text);
+                return Ok(new {
+                    message = "Сообщение отправлено участнику.",
+                    message.Id
+                });
+            } catch (InvalidOperationException ex) {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
     }
 }

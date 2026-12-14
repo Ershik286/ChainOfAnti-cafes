@@ -69,8 +69,9 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Корень сайта ведёт на страницу входа.
-app.MapGet("/", () => Results.Redirect("/html/index.html"));
+// Корень сайта ведёт в публичный каталог: гость может посмотреть игры
+// без входа и авторизоваться только когда захочет забронировать.
+app.MapGet("/", () => Results.Redirect("/html/catalog.html"));
 
 app.Run();
 

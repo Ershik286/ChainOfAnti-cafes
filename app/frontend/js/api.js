@@ -113,6 +113,35 @@ window.ApiService = {
         );
     },
 
+    payBooking: async (bookingId, userId) => {
+        return await apiRequest(
+            `${API_BASE}/visitors/bookings/${bookingId}/pay${buildQuery({ userId })}`,
+            { method: "POST" }
+        );
+    },
+
+    // Сообщения о мероприятиях, адресованные посетителю.
+    getMyEventMessages: async (userId) => {
+        return await apiRequest(`${API_BASE}/visitors/event-messages${buildQuery({ userId })}`);
+    },
+
+    // Контакты игромастеров и обращения в техподдержку.
+    getGamemasters: async () => {
+        return await apiRequest(`${API_BASE}/visitors/gamemasters`);
+    },
+
+    getMySupportRequests: async (userId) => {
+        return await apiRequest(`${API_BASE}/visitors/support${buildQuery({ userId })}`);
+    },
+
+    createSupportRequest: async (userId, subject, message) => {
+        return await apiRequest(`${API_BASE}/visitors/support${buildQuery({ userId })}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ subject, message })
+        });
+    },
+
     // ============ Администратор филиала ============
     getAdminInventory: async (branchId = null) => {
         return await apiRequest(`${API_BASE}/admin/inventory${buildQuery({ branchId })}`);
@@ -188,6 +217,20 @@ window.ApiService = {
         return await apiRequest(`${API_BASE}/gamemaster/expertise${params}`, { method: "DELETE" });
     },
 
+    // Сообщение участнику о мероприятии.
+    getEventParticipants: async (branchId = null) => {
+        return await apiRequest(`${API_BASE}/gamemaster/participants${buildQuery({ branchId })}`);
+    },
+
+    sendEventMessage: async (eventId, creatorId, recipientId, text) => {
+        const params = buildQuery({ creatorId, recipientId });
+        return await apiRequest(`${API_BASE}/gamemaster/events/${eventId}/message${params}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text })
+        });
+    },
+
     // ============ Менеджер сети ============
     getManagerStats: async () => {
         return await apiRequest(`${API_BASE}/manager/stats`);
@@ -229,5 +272,17 @@ window.ApiService = {
     transferGame: async (gameId, toBranchId, notes = null) => {
         const params = buildQuery({ gameId, toBranchId, notes });
         return await apiRequest(`${API_BASE}/manager/transfer${params}`, { method: "POST" });
+    },
+
+    // Обращения в техподдержку: просмотр и ответ менеджера сети.
+    getSupportRequests: async (activeOnly = false) => {
+        return await apiRequest(`${API_BASE}/manager/support${buildQuery({ activeOnly })}`);
+    },
+
+    answerSupportRequest: async (requestId, answer) => {
+        return await apiRequest(
+            `${API_BASE}/manager/support/${requestId}/answer${buildQuery({ answer })}`,
+            { method: "POST" }
+        );
     }
 };

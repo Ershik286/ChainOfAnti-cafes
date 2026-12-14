@@ -76,11 +76,21 @@ namespace AntiCafe.Controllers {
                 return BadRequest(new { message = "Для администратора и игромастера укажите филиал." });
             }
 
+            // Контактный телефон нужен, чтобы посетители могли связаться с игромастером.
+            var phone = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim();
+            if (phone != null && phone.Length > 30) {
+                return BadRequest(new { message = "Телефон слишком длинный (максимум 30 символов)." });
+            }
+
+            if (roles.Contains(UserRole.GameMaster) && phone == null) {
+                return BadRequest(new { message = "Для игромастера укажите контактный телефон." });
+            }
+
             if (await _context.Users.AnyAsync(u => u.Name == username)) {
                 return Conflict(new { message = "Пользователь с таким именем уже существует." });
             }
 
-            var user = new User(username, request.Password, roles, branchId);
+            var user = new User(username, request.Password, roles, branchId, phone);
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
@@ -94,7 +104,8 @@ namespace AntiCafe.Controllers {
             role = user.PrimaryRole.ToString().ToLowerInvariant(),
             roles = user.Roles.Select(r => r.ToString().ToLowerInvariant()).ToList(),
             branchId = user.BranchId,
-            branchName = BranchDirectory.GetName(user.BranchId)
+            branchName = BranchDirectory.GetName(user.BranchId),
+            phone = user.Phone
         };
     }
 }

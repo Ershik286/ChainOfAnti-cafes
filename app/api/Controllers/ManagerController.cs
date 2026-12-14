@@ -104,6 +104,32 @@ namespace AntiCafe.API.Controllers {
             return Ok(new { message = "Заявка отменена." });
         }
 
+        // GET: api/manager/support — обращения посетителей в техподдержку
+        [HttpGet("support")]
+        public async Task<ActionResult<IEnumerable<SupportRequestDto>>> GetSupportRequests([FromQuery] bool activeOnly = false) {
+            var requests = await _context.GetSupportRequestsAsync(activeOnly: activeOnly);
+            return Ok(requests.Select(r => r.ToDto()));
+        }
+
+        // POST: api/manager/support/5/answer?answer=...
+        [HttpPost("support/{id:int}/answer")]
+        public async Task<IActionResult> AnswerSupportRequest(int id, [FromQuery] string answer) {
+            if (string.IsNullOrWhiteSpace(answer)) {
+                return BadRequest(new { message = "Введите ответ на обращение." });
+            }
+
+            if (answer.Trim().Length > 2000) {
+                return BadRequest(new { message = "Ответ слишком длинный (максимум 2000 символов)." });
+            }
+
+            var answered = await _context.AnswerSupportRequestAsync(id, answer);
+            if (!answered) {
+                return BadRequest(new { message = "Обращение не найдено." });
+            }
+
+            return Ok(new { message = "Ответ отправлен, обращение закрыто." });
+        }
+
         // POST: api/manager/transfer?gameId=1&toBranchId=2&notes=...
         [HttpPost("transfer")]
         public async Task<IActionResult> Transfer(

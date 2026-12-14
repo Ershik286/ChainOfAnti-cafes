@@ -51,6 +51,36 @@
             </section>
         </div>
 
+        <section class="content-section" id="messages">
+            <div class="section-header">
+                <h2>✉️ Сообщение участнику</h2>
+                <span class="muted-text">Отправьте посетителю подробности запланированного мероприятия.</span>
+            </div>
+
+            <div class="panel-card">
+                <form id="messageForm" class="two-col-form" style="margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="msgEvent">Мероприятие</label>
+                        <select id="msgEvent" required>
+                            <option value="">Загрузка мероприятий...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="msgRecipient">Участник</label>
+                        <select id="msgRecipient" required>
+                            <option value="">Загрузка участников...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="msgText">Текст сообщения</label>
+                        <textarea id="msgText" rows="4" maxlength="1000" required
+                            placeholder="Здравствуйте! Приглашаем вас на наше мероприятие..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="grid-column: span 2; height: 45px;">Отправить сообщение</button>
+                </form>
+            </div>
+        </section>
+
         <section class="content-section" id="expertise">
             <div class="section-header">
                 <h2>🧠 Моя экспертиза</h2>

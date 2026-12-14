@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог настольных игр — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body class="public-body">
+    <header class="public-topbar">
+        <a class="public-brand" href="catalog.html">
+            <img src="../images/logo.png" alt="Логотип" onerror="this.style.display='none'">
+            <span>🎲 Игротека</span>
+        </a>
+        <nav class="public-nav">
+            <a href="catalog.html" class="active">Каталог</a>
+            <a class="btn btn-small" href="index.html">Войти</a>
+        </nav>
+    </header>
+
+    <main class="public-main">
+        <section class="public-hero">
+            <h1>Настольные игры нашей сети</h1>
+            <p>
+                Посмотрите доступные игры, изучите правила и выберите филиал.
+                Для бронирования войдите в личный кабинет — это займёт меньше минуты.
+            </p>
+            <a class="btn" href="index.html">Войти и забронировать</a>
+        </section>
+
+        <div class="filter-bar">
+            <div class="form-group">
+                <label for="searchInput">Поиск по названию</label>
+                <input type="text" id="searchInput" placeholder="🔍 Например, Catan...">
+            </div>
+            <div class="form-group">
+                <label for="genreFilter">Жанр</label>
+                <select id="genreFilter">
+                    <option value="">Все жанры</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="branchFilter">Филиал</label>
+                <select id="branchFilter">
+                    <option value="">Вся сеть</option>
+                </select>
+            </div>
+            <div class="form-group checkbox-group">
+                <label for="availableOnly">
+                    <input type="checkbox" id="availableOnly">
+                    Только доступные на полке
+                </label>
+            </div>
+            <div class="filter-actions">
+                <a class="btn btn-success" href="index.html">🎟 Забронировать</a>
+            </div>
+        </div>
+
+        <div class="catalog-summary" id="catalogSummary"></div>
+        <div class="games-grid" id="gamesGrid">
+            <p>Загрузка игр...</p>
+        </div>
+    </main>
+
+    <!-- Модальное окно с правилами игры -->
+    <div class="modal-overlay" id="rulesModal" aria-hidden="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="rulesTitle">Правила игры</h3>
+                <button type="button" class="modal-close" data-close="rulesModal">×</button>
+            </div>
+            <div class="modal-body" id="rulesBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="rulesModal">Закрыть</button>
+                <a class="btn btn-success" href="index.html">Войти и забронировать</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/public-catalog.js"></script>
+</body>
+</html>

@@ -18,6 +18,14 @@ function formatDateTime(value) {
     return date.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
 }
 
+function formatMoney(value) {
+    return Number(value || 0).toLocaleString("ru-RU", {
+        style: "currency",
+        currency: "RUB",
+        maximumFractionDigits: 0
+    });
+}
+
 function toLocalInputValue(date) {
     const pad = (n) => String(n).padStart(2, "0");
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -255,7 +263,7 @@ async function loadBookings() {
     if (!tbody) return;
 
     if (!currentUser.id) {
-        tbody.innerHTML = '<tr><td colspan="7">Войдите, чтобы увидеть свои брони.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8">Войдите, чтобы увидеть свои брони.</td></tr>';
         return;
     }
 
@@ -264,7 +272,7 @@ async function loadBookings() {
         bookings.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
 
         if (bookings.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7">У вас пока нет броней. Выберите игру или стол в каталоге.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8">У вас пока нет броней. Выберите игру или стол в каталоге.</td></tr>';
             return;
         }
 
@@ -277,6 +285,25 @@ async function loadBookings() {
                 ? `<button type="button" class="btn btn-danger btn-small" data-cancel="${booking.id}">Отменить</button>`
                 : "—";
 
+            let payment;
+            if (booking.bookingType !== "Game") {
+                payment = '<span class="muted-text">Оплата на месте</span>';
+            } else if (booking.isPaid) {
+                payment = '<span class="game-status status-available">Оплачено</span>';
+            } else if (booking.status !== "Active") {
+                payment = '<span class="muted-text">—</span>';
+            } else {
+                payment = `
+                    <div class="payment-cell">
+                        <span class="game-status status-warning">Не оплачено</span>
+                        <span class="muted-text">${formatMoney(booking.amount)}</span>
+                        <button type="button" class="btn btn-success btn-small" data-pay="${booking.id}" data-amount="${booking.amount}">
+                            💳 Оплатить
+                        </button>
+                    </div>
+                `;
+            }
+
             return `
                 <tr>
                     <td><code>${booking.id}</code></td>
@@ -285,12 +312,129 @@ async function loadBookings() {
                     <td>${formatDateTime(booking.startTime)} — ${formatDateTime(booking.endTime)}</td>
                     <td>${escapeHtml(booking.tableInfo || "—")}</td>
                     <td><span class="game-status ${bookingStatusClass(booking.status)}">${escapeHtml(booking.statusText)}</span></td>
+                    <td>${payment}</td>
                     <td>${action}</td>
                 </tr>
             `;
         }).join("");
     } catch (error) {
-        tbody.innerHTML = `<tr><td colspan="7" class="error-text">${escapeHtml(error.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="error-text">${escapeHtml(error.message)}</td></tr>`;
+        console.error(error);
+    }
+}
+
+function supportStatusClass(status) {
+    if (status === "Resolved") return "status-available";
+    if (status === "InProgress") return "status-warning";
+    return "status-neutral";
+}
+
+function getInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return "?";
+    return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+}
+
+async function loadGamemasters() {
+    const container = document.getElementById("gamemasterCards");
+    if (!container) return;
+
+    try {
+        const masters = await window.ApiService.getGamemasters();
+
+        if (!masters.length) {
+            container.innerHTML = '<div class="empty-state">В сети пока нет игромастеров.</div>';
+            return;
+        }
+
+        container.innerHTML = masters.map((master) => {
+            const phone = master.phone
+                ? `<a class="contact-phone" href="tel:${escapeHtml(master.phone.replace(/[^\d+]/g, ""))}">📞 ${escapeHtml(master.phone)}</a>`
+                : '<span class="muted-text">Телефон не указан</span>';
+
+            return `
+                <div class="contact-card">
+                    <div class="contact-avatar">${escapeHtml(getInitials(master.name))}</div>
+                    <div>
+                        <div class="contact-name">${escapeHtml(master.name)}</div>
+                        <div class="contact-branch">${escapeHtml(master.branchName)}</div>
+                        ${phone}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    } catch (error) {
+        container.innerHTML = `<div class="empty-state error-text">${escapeHtml(error.message)}</div>`;
+        console.error(error);
+    }
+}
+
+async function loadSupport() {
+    const container = document.getElementById("supportList");
+    if (!container) return;
+
+    if (!currentUser.id) {
+        container.innerHTML = '<div class="empty-state">Войдите, чтобы отправлять обращения.</div>';
+        return;
+    }
+
+    try {
+        const requests = await window.ApiService.getMySupportRequests(currentUser.id);
+
+        if (!requests.length) {
+            container.innerHTML = '<div class="empty-state">Обращений пока нет. Опишите проблему в форме слева.</div>';
+            return;
+        }
+
+        container.innerHTML = requests.map((request) => `
+            <div class="support-item">
+                <div class="support-item-header">
+                    <span class="support-item-subject">${escapeHtml(request.subject)}</span>
+                    <span class="game-status ${supportStatusClass(request.status)}">${escapeHtml(request.statusText)}</span>
+                </div>
+                <div class="support-item-date">${formatDateTime(request.createdAt)}</div>
+                <div class="support-item-message">${escapeHtml(request.message)}</div>
+                ${request.answer ? `
+                    <div class="support-item-answer">
+                        <b>Ответ техподдержки:</b><br>${escapeHtml(request.answer)}
+                    </div>` : ""}
+            </div>
+        `).join("");
+    } catch (error) {
+        container.innerHTML = `<div class="empty-state error-text">${escapeHtml(error.message)}</div>`;
+        console.error(error);
+    }
+}
+
+async function loadEventMessages() {
+    const container = document.getElementById("eventMessageList");
+    if (!container) return;
+
+    if (!currentUser.id) {
+        container.innerHTML = '<div class="empty-state">Войдите, чтобы получать сообщения о мероприятиях.</div>';
+        return;
+    }
+
+    try {
+        const messages = await window.ApiService.getMyEventMessages(currentUser.id);
+
+        if (!messages.length) {
+            container.innerHTML = '<div class="empty-state">Сообщений о мероприятиях пока нет. Запишитесь на мероприятие — игромастер пришлёт подробности.</div>';
+            return;
+        }
+
+        container.innerHTML = messages.map((item) => `
+            <div class="support-item">
+                <div class="support-item-header">
+                    <span class="support-item-subject">✉️ ${escapeHtml(item.eventTitle)}</span>
+                    <span class="game-status status-neutral">${formatDateTime(item.eventTime)}</span>
+                </div>
+                <div class="support-item-date">От ${escapeHtml(item.senderName)} · ${formatDateTime(item.createdAt)}</div>
+                <div class="support-item-message">${escapeHtml(item.text)}</div>
+            </div>
+        `).join("");
+    } catch (error) {
+        container.innerHTML = `<div class="empty-state error-text">${escapeHtml(error.message)}</div>`;
         console.error(error);
     }
 }
@@ -307,6 +451,9 @@ async function initPage() {
 
     await loadCatalog();
     await loadBookings();
+    await loadGamemasters();
+    await loadSupport();
+    await loadEventMessages();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -319,6 +466,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("bookTableButton")?.addEventListener("click", () => openBooking({ type: "Table" }));
     document.getElementById("refreshBookings")?.addEventListener("click", loadBookings);
+    document.getElementById("refreshGamemasters")?.addEventListener("click", loadGamemasters);
+    document.getElementById("refreshSupport")?.addEventListener("click", loadSupport);
+    document.getElementById("refreshEventMessages")?.addEventListener("click", loadEventMessages);
+
+    document.getElementById("supportForm")?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const subject = document.getElementById("supportSubject").value.trim();
+        const message = document.getElementById("supportMessage").value.trim();
+
+        if (!subject || !message) {
+            alert("Укажите тему и описание обращения.");
+            return;
+        }
+
+        if (!currentUser.id) {
+            alert("Войдите, чтобы отправить обращение в техподдержку.");
+            return;
+        }
+
+        try {
+            const response = await window.ApiService.createSupportRequest(currentUser.id, subject, message);
+            event.target.reset();
+            await loadSupport();
+            alert(response.message || "Обращение отправлено.");
+            document.getElementById("support")?.scrollIntoView({ behavior: "smooth" });
+        } catch (error) {
+            alert(error.message);
+        }
+    });
 
     document.getElementById("gamesGrid")?.addEventListener("click", (event) => {
         const button = event.target.closest("button[data-action]");
@@ -337,6 +514,25 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     document.getElementById("bookingsBody")?.addEventListener("click", async (event) => {
+        const payButton = event.target.closest("button[data-pay]");
+        if (payButton) {
+            const amountText = Number(payButton.dataset.amount || 0);
+            const amountLabel = formatMoney(amountText);
+
+            if (!confirm(`Оплатить бронь на сумму ${amountLabel}?`)) return;
+
+            payButton.disabled = true;
+            try {
+                const response = await window.ApiService.payBooking(Number(payButton.dataset.pay), currentUser.id);
+                await loadBookings();
+                alert(response.message || "Бронь оплачена.");
+            } catch (error) {
+                payButton.disabled = false;
+                alert(error.message);
+            }
+            return;
+        }
+
         const button = event.target.closest("button[data-cancel]");
         if (!button) return;
 

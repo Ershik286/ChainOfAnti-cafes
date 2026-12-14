@@ -28,6 +28,8 @@ namespace AntiCafe.ORM {
         public DbSet<Event> Events { get; set; }
         public DbSet<Booking> Bookings { get; set; }
         public DbSet<InventoryRequest> InventoryRequests { get; set; }
+        public DbSet<SupportRequest> SupportRequests { get; set; }
+        public DbSet<EventMessage> EventMessages { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) {
         }
@@ -108,6 +110,7 @@ namespace AntiCafe.ORM {
                 entity.Property(e => e.Status).HasConversion<string>();
                 entity.Property(e => e.TableInfo).HasMaxLength(120);
                 entity.Property(e => e.Comment).HasMaxLength(500);
+                entity.Property(e => e.Amount).HasColumnType("numeric(12,2)");
 
                 entity.HasOne(e => e.User)
                       .WithMany()
@@ -135,6 +138,46 @@ namespace AntiCafe.ORM {
                       .WithMany()
                       .HasForeignKey(e => e.GameId)
                       .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Настройка обращений в техподдержку
+            modelBuilder.Entity<SupportRequest>(entity => {
+                entity.ToTable("SupportRequests");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.UserName).HasMaxLength(100);
+                entity.Property(e => e.Subject).HasMaxLength(200);
+                entity.Property(e => e.Message).HasMaxLength(2000);
+                entity.Property(e => e.Answer).HasMaxLength(2000);
+                entity.Property(e => e.Status).HasConversion<string>();
+
+                entity.HasOne(e => e.User)
+                      .WithMany()
+                      .HasForeignKey(e => e.UserId)
+                      .OnDelete(DeleteBehavior.SetNull);
+            });
+
+            // Настройка сообщений о мероприятиях
+            modelBuilder.Entity<EventMessage>(entity => {
+                entity.ToTable("EventMessages");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+                entity.Property(e => e.Text).HasMaxLength(1000);
+
+                entity.HasOne(e => e.Event)
+                      .WithMany()
+                      .HasForeignKey(e => e.EventId)
+                      .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(e => e.Sender)
+                      .WithMany()
+                      .HasForeignKey(e => e.SenderId)
+                      .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(e => e.Recipient)
+                      .WithMany()
+                      .HasForeignKey(e => e.RecipientId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
         }
 
@@ -348,7 +391,9 @@ namespace AntiCafe.ORM {
                 EndTime = endUtc,
                 TableInfo = string.IsNullOrWhiteSpace(tableInfo) ? null : tableInfo.Trim(),
                 Comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(),
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow,
+                Amount = game?.Price ?? 0m,
+                IsPaid = false
             };
 
             Bookings.Add(booking);
@@ -376,6 +421,42 @@ namespace AntiCafe.ORM {
             booking.Status = BookingStatus.Completed;
             await SaveChangesAsync();
             return true;
+        }
+
+        // Оплата брони игры: посетитель оплачивает свою активную бронь.
+        public async Task<Booking> PayBookingAsync(int bookingId, int userId) {
+            var booking = await Bookings
+                .Include(b => b.Game)
+                .FirstOrDefaultAsync(b => b.Id == bookingId);
+
+            if (booking == null || booking.UserId != userId) {
+                throw new InvalidOperationException("Бронь не найдена.");
+            }
+
+            if (booking.Status != BookingStatus.Active) {
+                throw new InvalidOperationException("Оплатить можно только активную бронь.");
+            }
+
+            if (booking.BookingType != BookingKind.Game) {
+                throw new InvalidOperationException("Онлайн-оплата доступна только для брони игры.");
+            }
+
+            if (booking.IsPaid) {
+                throw new InvalidOperationException("Бронь уже оплачена.");
+            }
+
+            if (booking.Amount <= 0) {
+                booking.Amount = booking.Game?.Price ?? 0m;
+            }
+
+            if (booking.Amount <= 0) {
+                throw new InvalidOperationException("Для этой игры не указана стоимость.");
+            }
+
+            booking.IsPaid = true;
+            booking.PaidAt = DateTime.UtcNow;
+            await SaveChangesAsync();
+            return booking;
         }
 
         #endregion
@@ -672,6 +753,123 @@ namespace AntiCafe.ORM {
 
             await SaveChangesAsync();
             return true;
+        }
+        #endregion
+
+        #region Методы техподдержки и контактов игромастеров
+
+        // Список игромастеров с контактами для страницы посетителя.
+        public async Task<List<User>> GetGameMastersAsync() {
+            var users = await Users.AsNoTracking().OrderBy(u => u.Name).ToListAsync();
+            // Роли хранятся в jsonb, поэтому фильтруем в памяти: список пользователей небольшой.
+            return users.Where(u => u.HasRole(UserRole.GameMaster)).ToList();
+        }
+
+        // Создать обращение в техподдержку от имени посетителя.
+        public async Task<SupportRequest> CreateSupportRequestAsync(int userId, string subject, string message) {
+            var user = await Users.FindAsync(userId)
+                ?? throw new InvalidOperationException("Пользователь не найден.");
+
+            var request = new SupportRequest {
+                UserId = user.Id,
+                UserName = user.Name,
+                Subject = subject.Trim(),
+                Message = message.Trim(),
+                Status = SupportRequestStatus.New,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            SupportRequests.Add(request);
+            await SaveChangesAsync();
+            return request;
+        }
+
+        // Обращения: свои — для посетителя, все — для менеджера сети.
+        public async Task<List<SupportRequest>> GetSupportRequestsAsync(int? userId = null, bool activeOnly = false) {
+            var query = SupportRequests.AsNoTracking().AsQueryable();
+
+            if (userId.HasValue) {
+                query = query.Where(r => r.UserId == userId.Value);
+            }
+
+            if (activeOnly) {
+                query = query.Where(r => r.Status != SupportRequestStatus.Resolved);
+            }
+
+            return await query.OrderByDescending(r => r.CreatedAt).ToListAsync();
+        }
+
+        // Ответ техподдержки: обращение переводится в статус «Решено».
+        public async Task<bool> AnswerSupportRequestAsync(int id, string answer) {
+            var request = await SupportRequests.FindAsync(id);
+            if (request == null) return false;
+
+            request.Answer = answer.Trim();
+            request.Status = SupportRequestStatus.Resolved;
+            request.AnsweredAt = DateTime.UtcNow;
+            await SaveChangesAsync();
+            return true;
+        }
+        #endregion
+
+        #region Методы сообщений о мероприятиях
+
+        // Потенциальные участники: посетители сети (при желании — одного филиала).
+        public async Task<List<User>> GetEventParticipantsAsync(int? branchId = null) {
+            var users = await Users.AsNoTracking().OrderBy(u => u.Name).ToListAsync();
+
+            return users
+                .Where(u => u.HasRole(UserRole.Visitor))
+                .Where(u => !branchId.HasValue || u.BranchId == branchId.Value)
+                .ToList();
+        }
+
+        // Игромастер отправляет участнику сообщение о своём мероприятии.
+        public async Task<EventMessage> SendEventMessageAsync(
+            int eventId, int senderId, int recipientId, string text) {
+
+            var ev = await Events
+                .Include(e => e.Creator)
+                .FirstOrDefaultAsync(e => e.Id == eventId)
+                ?? throw new InvalidOperationException("Мероприятие не найдено.");
+
+            if (ev.CreatorId != senderId) {
+                throw new InvalidOperationException("Сообщение может отправить только автор мероприятия.");
+            }
+
+            var recipient = await Users.FindAsync(recipientId)
+                ?? throw new InvalidOperationException("Участник не найден.");
+
+            if (!recipient.HasRole(UserRole.Visitor)) {
+                throw new InvalidOperationException("Выбранный пользователь не является посетителем.");
+            }
+
+            var message = new EventMessage {
+                EventId = ev.Id,
+                Event = ev,
+                SenderId = ev.CreatorId,
+                Sender = ev.Creator,
+                RecipientId = recipient.Id,
+                Recipient = recipient,
+                Text = text.Trim(),
+                CreatedAt = DateTime.UtcNow
+            };
+
+            EventMessages.Add(message);
+            await SaveChangesAsync();
+            return message;
+        }
+
+        // Сообщения о мероприятиях, адресованные посетителю.
+        public async Task<List<EventMessage>> GetEventMessagesForUserAsync(int userId) {
+            return await EventMessages
+                .AsNoTracking()
+                .Include(m => m.Event)
+                .Include(m => m.Sender)
+                .Include(m => m.Recipient)
+                .Where(m => m.RecipientId == userId)
+                .OrderByDescending(m => m.CreatedAt)
+                .ToListAsync();
         }
         #endregion
 

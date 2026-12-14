@@ -32,6 +32,11 @@ namespace AntiCafe.ORM.Class {
         public string? TableInfo { get; set; }
         public string? Comment { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // Оплата игры: сумма к оплате и факт оплаты.
+        public decimal Amount { get; set; }
+        public bool IsPaid { get; set; }
+        public DateTime? PaidAt { get; set; }
     }
 
     public static class BookingExtensions {

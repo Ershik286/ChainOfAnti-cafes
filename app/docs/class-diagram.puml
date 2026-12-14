@@ -19,6 +19,7 @@ class User {
     + Password : string
     + Roles : List<UserRole>
     + BranchId : int?
+    + Phone : string?
     + HasRole(role : UserRole) : bool
     + AddExpertGame(game : Game) : void
     + RemoveExpertGame(game : Game) : void
@@ -78,6 +79,18 @@ class InventoryRequest {
     + GameId : int?
 }
 
+class SupportRequest {
+    + Id : int
+    + UserId : int?
+    + UserName : string
+    + Subject : string
+    + Message : string
+    + Status : SupportRequestStatus
+    + Answer : string?
+    + CreatedAt : DateTime
+    + AnsweredAt : DateTime?
+}
+
 ' ===== Инфраструктура =====
 
 class AppDbContext {
@@ -86,6 +99,7 @@ class AppDbContext {
     + Events : DbSet<Event>
     + Bookings : DbSet<Booking>
     + InventoryRequests : DbSet<InventoryRequest>
+    + SupportRequests : DbSet<SupportRequest>
     + CheckoutGameAsync(gameId, tableInfo) : Task<bool>
     + ReturnGameAsync(gameId, isDamaged, condition) : Task<bool>
     + CreateBookingAsync(userId, type, gameId, ...) : Task<Booking>
@@ -93,6 +107,9 @@ class AppDbContext {
     + CreatePurchaseRequestAsync(title, branchId, ...) : Task<InventoryRequest>
     + CompletePurchaseRequestAsync(requestId) : Task<bool>
     + TransferGameAsync(gameId, toBranchId, notes) : Task<bool>
+    + GetGameMastersAsync() : Task<List<User>>
+    + CreateSupportRequestAsync(userId, subject, message) : Task<SupportRequest>
+    + AnswerSupportRequestAsync(id, answer) : Task<bool>
 }
 
 class BranchDirectory <<static>> {
@@ -106,6 +123,7 @@ class BranchDirectory <<static>> {
 User "1" -right-> "0..*" Booking : бронирует
 Event "0..*" -right-> "1" Game : тема мероприятия
 User "1" -down-> "0..*" Event : создаёт
+User "1" -down-> "0..*" SupportRequest : обращается
 Booking "0..*" -down-> "0..1" Game : предмет брони
 User "*" -down- "*" Game : эксперт
 Game "0..1" -down-> "0..*" InventoryRequest : закупка / перемещение
@@ -121,6 +139,11 @@ note right of BranchDirectory
   Отдельной таблицы филиалов нет:
   Id и название хранятся в справочнике.
   BranchId в сущностях — ссылка на него.
+end note
+
+note bottom of SupportRequest
+  Посетитель создаёт обращение,
+  менеджер сети отвечает и закрывает его.
 end note
 
 note bottom of AppDbContext
@@ -170,6 +193,12 @@ enum InventoryRequestStatus {
     Planned
     Completed
     Cancelled
+}
+
+enum SupportRequestStatus {
+    New
+    InProgress
+    Resolved
 }
 
 ' ===== Подсказки компоновки (не отображаются) =====

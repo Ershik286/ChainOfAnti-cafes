@@ -20,6 +20,28 @@
     const usernameInput = document.getElementById("username");
     const passwordInput = document.getElementById("password");
     const regBranch = document.getElementById("regBranch");
+    const regPhone = document.getElementById("regPhone");
+    const roleCheckboxes = Array.from(document.querySelectorAll('input[name="regRoles"]'));
+
+    // Телефон обязателен только для игромастера: его контакты видят посетители.
+    function isGameMasterSelected() {
+        return roleCheckboxes.some((checkbox) => checkbox.checked && checkbox.value === "gamemaster");
+    }
+
+    function updatePhoneRequirement() {
+        if (!regPhone) return;
+        const required = isGameMasterSelected();
+        regPhone.required = required;
+        const hint = document.getElementById("regPhoneHint");
+        if (hint) {
+            hint.textContent = required
+                ? "Телефон обязателен для игромастера: посетители увидят его в контактах."
+                : "Телефон необязателен, но по нему с вами смогут связаться.";
+        }
+    }
+
+    roleCheckboxes.forEach((checkbox) => checkbox.addEventListener("change", updatePhoneRequirement));
+    updatePhoneRequirement();
 
     function escapeHtml(value) {
         return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -128,12 +150,20 @@
             return;
         }
 
+        const phone = regPhone?.value.trim() || "";
+        if (roles.includes("gamemaster") && !phone) {
+            showError(registerForm, "Для игромастера укажите контактный телефон.");
+            regPhone?.focus();
+            return;
+        }
+
         const branchValue = regBranch?.value || "";
         const payload = {
             username,
             password,
             roles,
-            branchId: branchValue ? Number(branchValue) : null
+            branchId: branchValue ? Number(branchValue) : null,
+            phone: phone || null
         };
 
         try {

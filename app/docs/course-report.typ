@@ -125,8 +125,8 @@
 
   app.MapControllers();
 
-  // Корень сайта ведёт на страницу входа.
-  app.MapGet("/", () => Results.Redirect("/html/index.html"));
+  // Корень сайта ведёт в публичный каталог.
+  app.MapGet("/", () => Results.Redirect("/html/catalog.html"));
 
   app.Run();
   ```,
@@ -139,9 +139,9 @@
 
 Диаграмма классов описывает модель данных серверной части и связи между
 основными сущностями. Источник диаграммы — файл `docs/class-diagram.puml`.
-На диаграмме показаны пять сущностей (`User`, `Game`, `Booking`, `Event`,
-`InventoryRequest`), статический справочник `BranchDirectory`, класс
-`AppDbContext`, а также перечисления, задающие статусы и типы объектов.
+На диаграмме показаны шесть сущностей (`User`, `Game`, `Booking`, `Event`,
+`InventoryRequest`, `SupportRequest`), статический справочник `BranchDirectory`,
+класс `AppDbContext`, а также перечисления, задающие статусы и типы объектов.
 
 == Основные классы и их атрибуты
 
@@ -151,7 +151,7 @@
     table.header([Класс], [Основные атрибуты и методы]),
     [`User`], [
       `Id : int`, `Name : string`, `Password : string`, `Roles : List<UserRole>`,
-      `BranchId : int?`, `IsActive : bool`, `DateLastActive : DateOnly`;
+      `BranchId : int?`, `Phone : string?`, `IsActive : bool`, `DateLastActive : DateOnly`;
       методы `HasRole(UserRole)`, `AddExpertGame(Game)`, `RemoveExpertGame(Game)`,
       вычисляемое свойство `PrimaryRole`.
     ],
@@ -180,12 +180,20 @@
       `FromBranchId : int?`, `ToBranchId : int?`, `Quantity : int`,
       `Amount : decimal`, `Notes : string?`, `CreatedAt : DateTime`.
     ],
+    [`SupportRequest`], [
+      `Id : int`, `UserId : int?`, `UserName : string`, `Subject : string`,
+      `Message : string`, `Status : SupportRequestStatus`, `Answer : string?`,
+      `CreatedAt : DateTime`, `AnsweredAt : DateTime?`.
+      Тема и сообщение ограничены 200 и 2000 символами.
+    ],
     [`AppDbContext`], [
-      `Games`, `Users`, `Events`, `Bookings`, `InventoryRequests` как `DbSet<>`;
+      `Games`, `Users`, `Events`, `Bookings`, `InventoryRequests`,
+      `SupportRequests` как `DbSet<>`;
       методы бизнес-логики `CheckoutGameAsync`, `ReturnGameAsync`,
       `CreateBookingAsync`, `CreateEventAsync`, `AddExpertiseAsync`,
       `CreatePurchaseRequestAsync`, `CompletePurchaseRequestAsync`,
-      `TransferGameAsync`.
+      `TransferGameAsync`, `GetGameMastersAsync`, `CreateSupportRequestAsync`,
+      `AnswerSupportRequestAsync`.
     ],
     [`BranchDirectory`], [
       Статический справочник: `All : IReadOnlyList<BranchInfo>`,
@@ -211,6 +219,7 @@
     [`BookingStatus`], [`Active`, `Completed`, `Cancelled`],
     [`InventoryRequestType`], [`Purchase`, `Transfer`],
     [`InventoryRequestStatus`], [`Planned`, `Completed`, `Cancelled`],
+    [`SupportRequestStatus`], [`New`, `InProgress`, `Resolved`],
   ),
   caption: [Перечисления модели данных],
   supplement: [Таблица],
@@ -225,6 +234,7 @@
     table.header([Связь], [Пояснение]),
     [`User` 1 — `0..*` `Booking`], [Пользователь бронирует игры и столы.],
     [`User` 1 — `0..*` `Event`], [Пользователь создаёт мероприятия.],
+    [`User` 1 — `0..*` `SupportRequest`], [Посетитель создаёт обращения в техподдержку.],
     [`Event` `0..*` — 1 `Game`], [Каждое мероприятие привязано к игре.],
     [`Booking` `0..*` — `0..1` `Game`], [Бронь может быть без игры — бронь стола.],
     [`User` `*` — `*` `Game`], [Связь «эксперт» реализована через `GameMasterExpertises`.],
@@ -238,12 +248,14 @@
 
 В модели выделены три группы объектов:
 
-1. *Пользователи и права.* Класс `User` хранит набор ролей. Роль `Visitor`
-   удаляется из списка, если пользователю назначена хотя бы одна рабочая роль.
+1. *Пользователи и права.* Класс `User` хранит набор ролей и контактный телефон
+   (обязателен для игромастера). Роль `Visitor` удаляется из списка, если
+   пользователю назначена хотя бы одна рабочая роль.
 2. *Инвентарь и бронирование.* Класс `Game` описывает физическую копию игры
    с филиалом, статусом и состоянием. Класс `Booking` хранит бронь игры или стола.
 3. *Управление игротекой.* Классы `Event` и `InventoryRequest` описывают
-   мероприятия и заявки менеджера сети на закупку или перемещение игр.
+   мероприятия и заявки менеджера сети на закупку или перемещение игр,
+   а `SupportRequest` — обращения посетителей в техподдержку.
 
 = Реализация классов модели
 
@@ -259,6 +271,9 @@
   public List<UserRole> Roles { get; set; } = new() { UserRole.Visitor };
 
   public int? BranchId { get; set; }
+
+  // Контактный телефон. Обязателен для игромастера.
+  public string? Phone { get; set; }
 
   // Чем шире полномочия, тем выше приоритет роли при входе в систему.
   private static readonly UserRole[] PrimaryRoleOrder = {

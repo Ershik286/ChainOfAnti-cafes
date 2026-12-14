@@ -542,3 +542,149 @@ header h1 { color: #1e293b; font-size: 24px; margin-bottom: 20px; }
     }
 }
 
+
+/* ===== Публичный каталог (доступен без входа) ===== */
+body.public-body {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
+    background: #f4f6f9;
+}
+.public-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 28px;
+    background: rgba(30, 41, 59, 0.96);
+    color: #fff;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18);
+}
+.public-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 18px;
+}
+.public-brand img { width: 32px; height: 32px; object-fit: contain; }
+.public-nav { display: flex; align-items: center; gap: 14px; }
+.public-nav a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; }
+.public-nav a:hover, .public-nav a.active { color: #fff; }
+.public-nav a.btn { color: #fff; }
+.public-main { max-width: 1240px; margin: 0 auto; padding: 26px 28px 60px; }
+.public-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #1e293b, #334155);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 34px 36px;
+    margin-bottom: 22px;
+    box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.5);
+}
+.public-hero::after {
+    content: "🎲";
+    position: absolute;
+    right: 30px;
+    bottom: -22px;
+    font-size: 150px;
+    opacity: 0.12;
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+.public-hero h1 { font-size: 30px; margin-bottom: 10px; }
+.public-hero p { color: #cbd5e1; max-width: 680px; margin-bottom: 18px; line-height: 1.55; }
+
+/* ===== Контакты игромастеров ===== */
+.contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+}
+.contact-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border: 1px solid #f1f5f9;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.contact-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.25);
+}
+.contact-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3498db, #2ecc71);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.contact-name { font-weight: 700; color: #1e293b; }
+.contact-branch { font-size: 12px; color: #64748b; margin: 2px 0 6px; }
+.contact-phone { color: #0e7490; font-weight: 600; text-decoration: none; font-size: 14px; }
+.contact-phone:hover { color: #155e75; text-decoration: underline; }
+
+/* ===== Техподдержка ===== */
+.support-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 430px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+.support-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+}
+.support-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+}
+.support-item-subject { font-weight: 700; color: #1e293b; }
+.support-item-date { color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
+.support-item-message { color: #475569; font-size: 13px; line-height: 1.5; white-space: pre-line; }
+.support-item-answer {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-left: 3px solid #2ecc71;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 13px;
+    line-height: 1.5;
+    border-radius: 0 6px 6px 0;
+    white-space: pre-line;
+}
+.support-message-cell { max-width: 320px; word-break: break-word; }
+
+@media (max-width: 768px) {
+    .public-topbar { padding: 12px 16px; }
+    .public-main { padding: 18px 15px 40px; }
+    .public-hero { padding: 24px 20px; }
+    .public-hero h1 { font-size: 24px; }
+    .public-hero::after { font-size: 100px; right: 10px; }
+    .support-message-cell { max-width: none; }
+}

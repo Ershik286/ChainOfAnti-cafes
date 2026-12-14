@@ -19,6 +19,12 @@ function formatMoney(value) {
     });
 }
 
+function formatDateTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" });
+}
+
 function statusClass(status) {
     if (status === "Available") return "status-available";
     if (status === "Loaned") return "status-warning";
@@ -35,6 +41,12 @@ function conditionClass(condition) {
 function requestStatusClass(status) {
     if (status === "Completed") return "status-available";
     if (status === "Planned") return "status-warning";
+    return "status-neutral";
+}
+
+function supportStatusClass(status) {
+    if (status === "Resolved") return "status-available";
+    if (status === "InProgress") return "status-warning";
     return "status-neutral";
 }
 
@@ -210,8 +222,43 @@ async function loadRequests() {
     }
 }
 
+async function loadSupport() {
+    const tbody = document.getElementById("supportBody");
+    if (!tbody) return;
+
+    try {
+        const requests = await window.ApiService.getSupportRequests();
+
+        if (requests.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7">Обращений пока нет.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = requests.map((request) => {
+            const action = request.status === "Resolved"
+                ? `<span class="muted-text">${escapeHtml(request.answer || "—")}</span>`
+                : `<button type="button" class="btn btn-success btn-small" data-answer-support="${request.id}">Ответить</button>`;
+
+            return `
+                <tr>
+                    <td><code>${request.id}</code></td>
+                    <td>${escapeHtml(request.userName || "—")}</td>
+                    <td><b>${escapeHtml(request.subject)}</b></td>
+                    <td class="support-message-cell">${escapeHtml(request.message)}</td>
+                    <td>${formatDateTime(request.createdAt)}</td>
+                    <td><span class="game-status ${supportStatusClass(request.status)}">${escapeHtml(request.statusText)}</span></td>
+                    <td>${action}</td>
+                </tr>
+            `;
+        }).join("");
+    } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="7" class="error-text">${escapeHtml(error.message)}</td></tr>`;
+        console.error(error);
+    }
+}
+
 async function reloadAll() {
-    await Promise.all([loadStats(), loadCatalog(), loadRequests()]);
+    await Promise.all([loadStats(), loadCatalog(), loadRequests(), loadSupport()]);
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -231,6 +278,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     await reloadAll();
 
     document.getElementById("refreshManager")?.addEventListener("click", reloadAll);
+    document.getElementById("refreshSupport")?.addEventListener("click", loadSupport);
+
+    document.getElementById("supportBody")?.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-answer-support]");
+        if (!button) return;
+
+        const answer = prompt("Введите ответ посетителю:");
+        if (!answer || !answer.trim()) return;
+
+        try {
+            await window.ApiService.answerSupportRequest(Number(button.dataset.answerSupport), answer.trim());
+            await loadSupport();
+        } catch (error) {
+            alert(error.message);
+        }
+    });
 
     document.getElementById("catalogSection")?.addEventListener("click", async (event) => {
         const toggle = event.target.closest("button[data-toggle]");

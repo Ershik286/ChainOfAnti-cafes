@@ -19,6 +19,10 @@
 
         public int? BranchId { get; set; }
 
+        // Контактный телефон. Обязателен для игромастера: посетители видят
+        // контакты наставников и могут связаться с ними напрямую.
+        public string? Phone { get; set; }
+
         // Чем шире полномочия, тем выше приоритет роли при входе в систему.
         private static readonly UserRole[] PrimaryRoleOrder = {
             UserRole.Manager, UserRole.Admin, UserRole.GameMaster, UserRole.Visitor
@@ -26,14 +30,15 @@
 
         public User() { }
 
-        public User(string name, string password, UserRole role, int? branchId = null)
-            : this(name, password, new[] { role }, branchId) { }
+        public User(string name, string password, UserRole role, int? branchId = null, string? phone = null)
+            : this(name, password, new[] { role }, branchId, phone) { }
 
-        public User(string name, string password, IEnumerable<UserRole> roles, int? branchId = null) {
+        public User(string name, string password, IEnumerable<UserRole> roles, int? branchId = null, string? phone = null) {
             Name = name;
             Password = password;
             Roles = NormalizeRoles(roles);
             BranchId = branchId;
+            Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
             DateLastActive = DateOnly.FromDateTime(DateTime.Now);
         }
 

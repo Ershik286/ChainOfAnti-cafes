@@ -62,13 +62,68 @@
                             <th>Время</th>
                             <th>Стол / место</th>
                             <th>Статус</th>
+                            <th>Оплата</th>
                             <th>Действие</th>
                         </tr>
                     </thead>
                     <tbody id="bookingsBody">
-                        <tr><td colspan="7">Загрузка броней...</td></tr>
+                        <tr><td colspan="8">Загрузка броней...</td></tr>
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <section id="gamemasters" class="content-section">
+            <div class="section-header">
+                <h2>🧑‍🏫 Контакты игромастеров</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshGamemasters">Обновить</button>
+            </div>
+            <p class="page-subtitle">Свяжитесь с наставником, чтобы записаться на мероприятие или задать вопрос по правилам игры.</p>
+            <div class="contact-grid" id="gamemasterCards">
+                <div class="empty-state">Загрузка контактов...</div>
+            </div>
+        </section>
+
+        <section id="support" class="content-section">
+            <div class="section-header">
+                <h2>🛟 Техподдержка</h2>
+                <span class="muted-text">Ответ появится в списке «Мои обращения».</span>
+            </div>
+            <div class="two-col-responsive">
+                <div class="panel-card">
+                    <h3>Новое обращение</h3>
+                    <form id="supportForm" style="margin-top:12px;">
+                        <div class="form-group">
+                            <label for="supportSubject">Тема</label>
+                            <input type="text" id="supportSubject" required maxlength="200" placeholder="Например, проблема с бронью">
+                        </div>
+                        <div class="form-group">
+                            <label for="supportMessage">Сообщение</label>
+                            <textarea id="supportMessage" rows="5" required maxlength="2000" placeholder="Опишите ситуацию подробнее"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Отправить обращение</button>
+                    </form>
+                </div>
+                <div class="panel-card">
+                    <div class="section-header" style="margin-bottom:10px;">
+                        <h3>Мои обращения</h3>
+                        <button type="button" class="btn btn-secondary btn-small" id="refreshSupport">Обновить</button>
+                    </div>
+                    <div class="support-list" id="supportList">
+                        <div class="empty-state">Загрузка обращений...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="eventMessages" class="content-section">
+            <div class="section-header">
+                <h2>✉️ Сообщения о мероприятиях</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshEventMessages">Обновить</button>
+            </div>
+            <p class="page-subtitle">Сообщения от игромастеров о мероприятиях, на которые вы записаны.</p>
+            <div class="support-list" id="eventMessageList">
+                <div class="empty-state">Загрузка сообщений...</div>
             </div>
         </section>
     </div>

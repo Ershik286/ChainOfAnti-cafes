@@ -1,0 +1,12 @@
+/* shared.css - Reset/override file. 
+   All critical styles are in app.css. This file provides minimal safe resets
+   that do not conflict with app.css. 
+   If this file is loaded, it will not override app.css button/image/game styles. */
+
+/* Minimal reset - only styles not present in app.css */
+.data-table th,
+.data-table td { border-color: #edf2f7; }
+
+/* Explicitly avoid overriding app.css critical styles:
+   - .btn, .game-card img, .games-grid, .sidebar 
+   - All button, image, and grid styles belong to app.css */

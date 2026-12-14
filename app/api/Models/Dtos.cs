@@ -10,7 +10,34 @@ namespace AntiCafe.API.Dtos {
         string? Username,
         string? Password,
         List<string>? Roles,
-        int? BranchId);
+        int? BranchId,
+        string? Phone);
+
+    /// <summary>Контакт игромастера для страницы посетителя.</summary>
+    public sealed record GameMasterContactDto(
+        int Id,
+        string Name,
+        string? Phone,
+        int? BranchId,
+        string BranchName);
+
+    /// <summary>Обращение в техподдержку.</summary>
+    public sealed record SupportRequestDto(
+        int Id,
+        int? UserId,
+        string UserName,
+        string Subject,
+        string Message,
+        string Status,
+        string StatusText,
+        string? Answer,
+        DateTime CreatedAt,
+        DateTime? AnsweredAt);
+
+    /// <summary>Данные формы обращения в техподдержку.</summary>
+    public sealed record SupportRequestCreate(
+        string? Subject,
+        string? Message);
 
     /// <summary>Игра в ответах API (enum статуса отдаём строкой).</summary>
     public sealed record GameDto(
@@ -61,7 +88,33 @@ namespace AntiCafe.API.Dtos {
         string? Comment,
         string Status,
         string StatusText,
+        DateTime CreatedAt,
+        decimal Amount,
+        bool IsPaid,
+        DateTime? PaidAt);
+
+    /// <summary>Потенциальный участник мероприятия (посетитель).</summary>
+    public sealed record EventParticipantDto(
+        int Id,
+        string Name,
+        int? BranchId,
+        string BranchName);
+
+    /// <summary>Сообщение игромастера участнику о мероприятии.</summary>
+    public sealed record EventMessageDto(
+        int Id,
+        int EventId,
+        string EventTitle,
+        DateTime EventTime,
+        int SenderId,
+        string SenderName,
+        int RecipientId,
+        string RecipientName,
+        string Text,
         DateTime CreatedAt);
+
+    /// <summary>Текст сообщения о мероприятии.</summary>
+    public sealed record EventMessageCreate(string? Text);
 
     /// <summary>Сводка по одному филиалу для дашборда менеджера.</summary>
     public sealed record BranchStatsDto(
@@ -151,7 +204,47 @@ namespace AntiCafe.API.Dtos {
             booking.Comment,
             booking.Status.ToString(),
             booking.Status.ToRussian(),
-            booking.CreatedAt);
+            booking.CreatedAt,
+            booking.Amount,
+            booking.IsPaid,
+            booking.PaidAt);
+
+        public static EventParticipantDto ToParticipantDto(this User user) => new(
+            user.Id,
+            user.Name,
+            user.BranchId,
+            BranchDirectory.GetName(user.BranchId));
+
+        public static EventMessageDto ToDto(this EventMessage message) => new(
+            message.Id,
+            message.EventId,
+            message.Event?.Title ?? string.Empty,
+            message.Event?.EventTime ?? default,
+            message.SenderId,
+            message.Sender?.Name ?? string.Empty,
+            message.RecipientId,
+            message.Recipient?.Name ?? string.Empty,
+            message.Text,
+            message.CreatedAt);
+
+        public static GameMasterContactDto ToContactDto(this User user) => new(
+            user.Id,
+            user.Name,
+            user.Phone,
+            user.BranchId,
+            BranchDirectory.GetName(user.BranchId));
+
+        public static SupportRequestDto ToDto(this SupportRequest request) => new(
+            request.Id,
+            request.UserId,
+            request.UserName,
+            request.Subject,
+            request.Message,
+            request.Status.ToString(),
+            request.Status.ToRussian(),
+            request.Answer,
+            request.CreatedAt,
+            request.AnsweredAt);
 
         public static InventoryRequestDto ToDto(this InventoryRequest request) => new(
             request.Id,
