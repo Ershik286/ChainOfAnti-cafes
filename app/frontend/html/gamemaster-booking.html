@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бронь столика для мероприятия — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-allow-roles="gamemaster">
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>🪑 Бронь столика для мероприятия</h1>
+            <p class="page-subtitle">Забронируйте стол в своём филиале под обучение, турнир или игровой вечер.</p>
+        </header>
+
+        <div class="two-col-responsive">
+            <div class="panel-card">
+                <h3>Параметры бронирования</h3>
+                <p class="muted-text" style="margin-top: 6px; line-height: 1.5;">
+                    Бронь создаётся для вашего филиала: <b id="gmBranchLabel">—</b>.
+                    В отличие от гостевой брони, здесь указывается повод мероприятия и игра, которую вы проведёте.
+                </p>
+                <form id="gmTableBookingForm" class="two-col-form" style="margin-top: 14px;">
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="gmPurpose">Повод / название мероприятия</label>
+                        <input type="text" id="gmPurpose" required maxlength="150"
+                            placeholder="Например, Турнир по Catan для новичков">
+                    </div>
+                    <div class="form-group">
+                        <label for="gmGame">Игра мероприятия (необязательно)</label>
+                        <select id="gmGame">
+                            <option value="">Загрузка игр...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gmTableInfo">Стол / зона</label>
+                        <input type="text" id="gmTableInfo" required maxlength="120"
+                            placeholder="Например, Стол №5 или VIP-зона">
+                    </div>
+                    <div class="form-group">
+                        <label for="gmStart">Начало</label>
+                        <input type="datetime-local" id="gmStart" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gmEnd">Окончание</label>
+                        <input type="datetime-local" id="gmEnd" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="gmComment">Комментарий администратору филиала</label>
+                        <textarea id="gmComment" rows="3" maxlength="400"
+                            placeholder="Нужны ли стулья, проектор, отдельная зона и т. п."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="grid-column: span 2;">Забронировать столик</button>
+                </form>
+            </div>
+
+            <div class="panel-card">
+                <h3>Как проходит бронь игромастера</h3>
+                <ul class="muted-text" style="margin-top: 10px; padding-left: 18px; line-height: 1.7;">
+                    <li>Столик резервируется в вашем филиале под конкретное мероприятие.</li>
+                    <li>Администратор филиала увидит повод и выбранную игру в комментарии к брони.</li>
+                    <li>Бронь можно отменить в любой момент в списке ниже.</li>
+                    <li>После окончания мероприятия бронь закрывается автоматически или администратором.</li>
+                </ul>
+            </div>
+        </div>
+
+        <section class="content-section">
+            <div class="section-header">
+                <h2>🪑 Мои брони столиков</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshGmBookings">Обновить</button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Повод / заметка</th>
+                            <th>Стол / место</th>
+                            <th>Время</th>
+                            <th>Статус</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gmBookingsBody">
+                        <tr><td colspan="6">Загрузка броней...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/gamemaster-booking.js"></script>
+</body>
+</html>

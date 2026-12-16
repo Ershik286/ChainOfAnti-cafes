@@ -7,11 +7,16 @@
     <link rel="stylesheet" href="../css/app.css">
 </head>
 <body class="public-body">
+    <!-- Шапка гостя: название антикафе, телефон администрации и адреса филиалов -->
     <header class="public-topbar">
         <a class="public-brand" href="catalog.html">
             <img src="../images/logo.png" alt="Логотип" onerror="this.style.display='none'">
             <span>🎲 Игротека</span>
         </a>
+        <div class="public-contacts">
+            <a class="public-contact-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+            <span>📍 ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+        </div>
         <nav class="public-nav">
             <a href="catalog.html" class="active">Каталог</a>
             <a class="btn btn-small" href="index.html">Войти</a>
@@ -60,7 +65,62 @@
         <div class="games-grid" id="gamesGrid">
             <p>Загрузка игр...</p>
         </div>
+
+        <!-- Фотографии антикафе (заглушки, замените файлы на реальные фото) -->
+        <section class="public-gallery">
+            <h2>Как выглядит наше антикафе</h2>
+            <p class="public-gallery-note">
+                Фото-заглушки: замените файлы <code>anticafe-1.svg</code>, <code>anticafe-2.svg</code>,
+                <code>anticafe-3.svg</code> в папке <code>frontend/images</code> на реальные фотографии.
+            </p>
+            <div class="public-gallery-grid">
+                <figure>
+                    <img src="../images/anticafe-1.svg" alt="Игровой зал антикафе Игротека" onerror="this.closest('figure').style.display='none'">
+                    <figcaption>Игровой зал</figcaption>
+                </figure>
+                <figure>
+                    <img src="../images/anticafe-2.svg" alt="Зона настольных игр антикафе Игротека" onerror="this.closest('figure').style.display='none'">
+                    <figcaption>Зона настольных игр</figcaption>
+                </figure>
+                <figure>
+                    <img src="../images/anticafe-3.svg" alt="Уютная гостиная антикафе Игротека" onerror="this.closest('figure').style.display='none'">
+                    <figcaption>Уютная гостиная</figcaption>
+                </figure>
+            </div>
+        </section>
     </main>
+
+    <!-- Футер гостя: контакты администрации, адреса и название антикафе -->
+    <footer class="public-footer">
+        <div class="public-footer-grid">
+            <div>
+                <h3>🎲 Антикафе «Игротека»</h3>
+                <p>Настольные игры, турниры и уютные встречи для всей семьи.</p>
+            </div>
+            <div>
+                <h3>Администрация</h3>
+                <p><a class="public-contact-phone" href="tel:+79991234567">+7 (999) 123-45-67</a></p>
+                <p>г. Москва, ул. Примерная, 15, корп. 3</p>
+            </div>
+            <div>
+                <h3>Адреса филиалов</h3>
+                <ul>
+                    <li>ул. Примерная, 15, корп. 3</li>
+                    <li>пр. Учебный, 42</li>
+                    <li>ул. Игровая, 8</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Режим работы</h3>
+                <p>Пн–Пт: 12:00–23:00</p>
+                <p>Сб–Вс: 10:00–00:00</p>
+            </div>
+        </div>
+        <div class="public-footer-bottom">
+            <span>© 2026 Антикафе «Игротека». Все права защищены.</span>
+            <a class="btn btn-small btn-secondary" href="index.html">Войти в личный кабинет</a>
+        </div>
+    </footer>
 
     <!-- Модальное окно с правилами игры -->
     <div class="modal-overlay" id="rulesModal" aria-hidden="true">

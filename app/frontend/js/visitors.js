@@ -70,6 +70,8 @@ function renderCatalog() {
     const summary = document.getElementById("catalogSummary");
     if (!grid) return;
 
+    // На странице персонала каталог работает только для просмотра (data-can-book="false").
+    const canBook = document.body.dataset.canBook !== "false";
     const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
     const genre = document.getElementById("genreFilter")?.value || "";
     const availableOnly = document.getElementById("availableOnly")?.checked || false;
@@ -126,9 +128,10 @@ function renderCatalog() {
                         <button type="button" class="btn btn-secondary btn-small" data-action="rules" data-id="${game.id}">
                             📖 Правила
                         </button>
+                        ${canBook ? `
                         <button type="button" class="btn btn-success btn-small" data-action="book-game" data-id="${game.id}" ${isMaintenance ? "disabled" : ""}>
                             🎟 Забронировать
-                        </button>
+                        </button>` : ""}
                     </div>
                 </div>
             </div>
@@ -198,6 +201,7 @@ function updateBookingTypeVisibility() {
 }
 
 function openBooking(options = {}) {
+    if (document.body.dataset.canBook === "false") return;
     const form = document.getElementById("bookingForm");
     const typeSelect = document.getElementById("bookingType");
     const branchSelect = document.getElementById("bookingBranch");
@@ -508,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
             openRules(game);
         }
 
-        if (button.dataset.action === "book-game") {
+        if (button.dataset.action === "book-game" && document.body.dataset.canBook !== "false") {
             openBooking({ type: "Game", gameId: game.id, branchId: game.branchId });
         }
     });

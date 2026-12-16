@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог и перемещение — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-allow-roles="manager">
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>🗂 Каталог и перемещение</h1>
+            <p class="page-subtitle">Общий каталог игр сети, витрина и перемещение копий между филиалами.</p>
+        </header>
+
+        <section class="content-section" id="catalogSection" style="margin-top: 0;">
+            <div class="section-header">
+                <h2>🗂 Общий каталог и перемещение копий</h2>
+                <span class="muted-text">Скрытие игры убирает её из каталога всех филиалов.</span>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Название</th>
+                            <th>Филиал</th>
+                            <th>Жанр</th>
+                            <th>Статус</th>
+                            <th>Состояние</th>
+                            <th>Витрина</th>
+                            <th>Перемещение</th>
+                        </tr>
+                    </thead>
+                    <tbody id="managerCatalogBody">
+                        <tr><td colspan="8">Загрузка каталога...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="section-header">
+                <h2>🔥 Текущее состояние каталога</h2>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Название игры</th>
+                            <th>Статус</th>
+                            <th>Состояние</th>
+                            <th>Витрина</th>
+                        </tr>
+                    </thead>
+                    <tbody id="popularBody">
+                        <tr><td colspan="4">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/manager.js"></script>
+</body>
+</html>

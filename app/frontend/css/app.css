@@ -21,7 +21,7 @@ body { background-color: #f4f6f9; color: #333; display: flex; flex-direction: ro
     min-height: 100vh;
     padding: 24px;
     background-color: #1e293b;
-    background-image: url('../images/auth-bg.jpg');
+    background-image: url('../images/auth_bg.jpg');
     background-position: center;
     background-repeat: no-repeat;
     background-size: min(512px, calc(100vw - 48px)) min(512px, calc(100vw - 48px));
@@ -687,4 +687,149 @@ body.public-body {
     .public-hero h1 { font-size: 24px; }
     .public-hero::after { font-size: 100px; right: 10px; }
     .support-message-cell { max-width: none; }
+}
+
+/* ===== Шапка авторизованных страниц: контакты администрации ===== */
+.auth-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 24px;
+    flex-wrap: wrap;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.auth-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #1e293b;
+    font-weight: 800;
+    font-size: 16px;
+    white-space: nowrap;
+}
+.auth-topbar-brand img { width: 32px; height: 32px; object-fit: contain; }
+.auth-topbar-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+    font-size: 13px;
+    color: #475569;
+}
+.auth-topbar-phone {
+    color: #0f766e;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.auth-topbar-phone:hover { text-decoration: underline; }
+.auth-topbar-addresses { line-height: 1.45; }
+
+/* ===== Контакты на страницах входа ===== */
+.auth-contacts {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.6;
+}
+.auth-contacts a { color: #0f766e; font-weight: 700; text-decoration: none; }
+.auth-contacts a:hover { text-decoration: underline; }
+
+/* ===== Гостевая шапка: контакты администрации ===== */
+.public-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+    font-size: 13px;
+    color: #cbd5e1;
+    flex: 1;
+    justify-content: center;
+    text-align: center;
+}
+.public-contact-phone { color: #5eead4; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.public-contact-phone:hover { text-decoration: underline; }
+
+/* ===== Галерея антикафе на гостевой странице ===== */
+.public-gallery { margin-top: 34px; }
+.public-gallery h2 { color: #1e293b; font-size: 22px; margin-bottom: 6px; }
+.public-gallery-note { color: #64748b; font-size: 13px; margin-bottom: 16px; line-height: 1.5; }
+.public-gallery-note code {
+    background: #e2e8f0;
+    color: #334155;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 12px;
+}
+.public-gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+.public-gallery-grid figure {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.public-gallery-grid figure:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -14px rgba(15, 23, 42, 0.3);
+}
+.public-gallery-grid img { display: block; width: 100%; height: 190px; object-fit: cover; }
+.public-gallery-grid figcaption {
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+/* ===== Гостевой футер ===== */
+.public-footer {
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 32px 28px 18px;
+    margin-top: 20px;
+}
+.public-footer-grid {
+    max-width: 1240px;
+    margin: 0 auto 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 22px;
+}
+.public-footer-grid h3 { color: #fff; font-size: 16px; margin-bottom: 8px; }
+.public-footer-grid p, .public-footer-grid li { font-size: 13px; line-height: 1.65; }
+.public-footer-grid ul { list-style: none; }
+.public-footer-bottom {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-top: 14px;
+    border-top: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+    .auth-topbar { padding: 10px 14px; }
+    .auth-topbar-contacts { gap: 4px 12px; font-size: 12px; }
+    .public-topbar { flex-wrap: wrap; }
+    .public-contacts { order: 3; flex-basis: 100%; justify-content: flex-start; text-align: left; font-size: 12px; }
+    .public-footer { padding: 24px 16px 14px; }
+    .public-gallery-grid img { height: 160px; }
 }

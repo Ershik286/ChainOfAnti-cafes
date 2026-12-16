@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя экспертиза — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-allow-roles="gamemaster">
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>🧠 Моя экспертиза</h1>
+            <p class="page-subtitle">Отметьте игры, в которых вы можете провести обучение или турнир.</p>
+        </header>
+
+        <section class="content-section" id="expertise" style="margin-top: 0;">
+            <div class="two-col-responsive">
+                <div class="panel-card">
+                    <h3>Игры, где вы эксперт</h3>
+                    <div id="expertiseList" class="chips-list">
+                        <span class="muted-text">Загрузка...</span>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h3>Добавить игру в экспертизу</h3>
+                    <div class="form-group" style="margin-top:10px;">
+                        <label for="expertiseGame">Игра</label>
+                        <select id="expertiseGame">
+                            <option value="">Загрузка игр...</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-success" id="addExpertiseButton">Добавить в экспертизу</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/gamemaster.js"></script>
+</body>
+</html>

@@ -145,21 +145,30 @@ function renderCatalog() {
     }).join("");
 }
 
+function setText(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.textContent = value;
+}
+
 async function loadStats() {
+    const tbody = document.getElementById("branchesBody");
+    const hasStatCards = document.getElementById("totalGames") || document.getElementById("plannedRequests");
+    const hasPopular = document.getElementById("popularBody");
+    if (!tbody && !hasStatCards && !hasPopular) return;
+
     try {
         const stats = await window.ApiService.getManagerStats();
 
-        document.getElementById("totalGames").textContent = stats.totalGames;
-        document.getElementById("activeLoans").textContent = stats.activeLoans;
-        document.getElementById("maintenance").textContent = stats.maintenance;
-        document.getElementById("activeBookings").textContent = stats.activeBookings;
-        document.getElementById("plannedRequests").textContent = stats.plannedRequests;
+        setText("totalGames", stats.totalGames);
+        setText("activeLoans", stats.activeLoans);
+        setText("maintenance", stats.maintenance);
+        setText("activeBookings", stats.activeBookings);
+        setText("plannedRequests", stats.plannedRequests);
 
         renderBranches(stats.branches);
         renderPopular(stats.popularGames);
     } catch (error) {
         console.error(error);
-        const tbody = document.getElementById("branchesBody");
         if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="error-text">${escapeHtml(error.message)}</td></tr>`;
     }
 }

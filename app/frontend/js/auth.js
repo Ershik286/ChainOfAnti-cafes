@@ -6,7 +6,7 @@
         visitor: "visitors.html",
         admin: "admin.html",
         gamemaster: "gamemaster.html",
-        manager: "manager.html"
+        manager: "manager-filials.html"
     };
 
     const ROLE_PRIORITY = ["manager", "admin", "gamemaster", "visitor"];

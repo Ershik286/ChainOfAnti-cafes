@@ -1,6 +1,7 @@
 // Единая навигация по ролям.
 // Пользователь может совмещать несколько ролей, поэтому меню собирается как
 // объединение разделов всех его ролей: панели и пункты не теряются при переходах.
+// Каждый раздел интерфейса — отдельная HTML-страница (без hash-переключений).
 (() => {
     const user = JSON.parse(localStorage.getItem("currentUser") || "null");
     const currentFile = window.location.pathname.split("/").pop() || "index.html";
@@ -15,35 +16,51 @@
         manager: "Менеджер сети"
     };
 
+    // Стартовые страницы ролей (используются и для перенаправления при нехватке прав).
+    const ROLE_PAGES = {
+        manager: "manager-filials.html",
+        admin: "admin.html",
+        gamemaster: "gamemaster.html",
+        visitor: "visitors.html"
+    };
+
+    // Главная (панель) роли. У менеджера сети отдельной вкладки «Управление сетью» нет:
+    // он сразу работает с отдельными страницами (филиалы, закупки, каталог, поддержка).
     const PANEL_LINKS = {
         visitor: { href: "visitors.html", label: "📚 Каталог игр" },
-        admin: { href: "admin.html#branchPanel", label: "🔄 Панель филиала" },
-        gamemaster: { href: "gamemaster.html#events", label: "📅 Мои мероприятия" },
-        manager: { href: "manager.html", label: "📊 Управление сетью" }
+        admin: { href: "admin.html", label: "🔄 Панель филиала" },
+        gamemaster: { href: "gamemaster.html", label: "📅 Мои мероприятия" }
     };
+
+    // Для персонала каталог только для просмотра: без бронирования игр и столов.
+    const STAFF_CATALOG = { href: "staff-catalog.html", label: "📖 Каталог (просмотр)" };
 
     const NAVIGATION = {
         visitor: [
-            { href: "visitors.html#myBookings", label: "🎟 Мои брони" },
-            { href: "visitors.html#gamemasters", label: "🧑‍🏫 Игромастеры" },
-            { href: "visitors.html#support", label: "🛟 Техподдержка" },
+            { href: "visitors-bookings.html", label: "🎟 Мои брони" },
+            { href: "visitors-gamemasters.html", label: "🧑‍🏫 Игромастеры" },
+            { href: "visitors-support.html", label: "🛟 Техподдержка" },
+            { href: "visitors-messages.html", label: "✉️ Сообщения о мероприятиях" },
             { href: "schedule.html", label: "🗓 Расписание" }
         ],
         admin: [
-            { href: "admin.html#adminBookings", label: "🎟 Брони филиала" },
-            { href: "visitors.html", label: "📚 Каталог игр" },
+            { href: "admin-bookings.html", label: "🎟 Брони филиала" },
+            STAFF_CATALOG,
             { href: "schedule.html", label: "🗓 Расписание" }
         ],
         gamemaster: [
-            { href: "visitors.html", label: "📚 Каталог игр" },
+            { href: "gamemaster-booking.html", label: "🪑 Бронь столика" },
+            { href: "gamemaster-messages.html", label: "✉️ Сообщение участнику" },
+            { href: "gamemaster-expertise.html", label: "🧠 Моя экспертиза" },
+            STAFF_CATALOG,
             { href: "schedule.html", label: "🗓 Расписание сети" }
         ],
         manager: [
-            { href: "manager.html#branchesSection", label: "🏢 Филиалы" },
-            { href: "manager.html#purchasesSection", label: "📦 Закупки" },
-            { href: "manager.html#catalogSection", label: "🗂 Каталог и перемещение" },
-            { href: "manager.html#supportSection", label: "🛟 Техподдержка" },
-            { href: "visitors.html", label: "📚 Каталог игр" },
+            { href: "manager-filials.html", label: "🏢 Филиалы" },
+            { href: "manager-purchases.html", label: "📦 Закупки" },
+            { href: "manager-catalog.html", label: "🗂 Каталог и перемещение" },
+            { href: "manager-support.html", label: "🛟 Техподдержка" },
+            STAFF_CATALOG,
             { href: "schedule.html", label: "🗓 Расписание" }
         ]
     };
@@ -63,9 +80,21 @@
         return;
     }
 
+    // Проверка доступа к странице: <body data-allow-roles="admin,gamemaster">.
+    // Если у пользователя нет ни одной из разрешённых ролей — отправляем на его страницу.
+    const allowRoles = (document.body?.dataset.allowRoles || "")
+        .split(",")
+        .map((role) => role.trim())
+        .filter(Boolean);
+    if (allowRoles.length && !roles.some((role) => allowRoles.includes(role))) {
+        const home = ROLE_PAGES[roles[0]];
+        window.location.replace(home || "index.html");
+        return;
+    }
+
     const roleLabels = roles.map((role) => ROLE_LABELS[role] || role);
     const panels = ROLE_ORDER
-        .filter((role) => roles.includes(role))
+        .filter((role) => roles.includes(role) && PANEL_LINKS[role])
         .map((role) => PANEL_LINKS[role]);
 
     // Объединяем пункты всех ролей и убираем повторные ссылки.
@@ -88,24 +117,8 @@
     const sidebar = document.getElementById("appSidebar") || document.querySelector(".sidebar");
     if (!sidebar) return;
 
-    function normalizeHash() {
-        // На страницах с секциями пустой хэш считаем первой секцией,
-        // чтобы базовая ссылка и секция не подсвечивались одновременно.
-        if (currentFile === "admin.html") return window.location.hash || "#branchPanel";
-        if (currentFile === "gamemaster.html") return window.location.hash || "#events";
-        return window.location.hash;
-    }
-
     function isActive(item) {
-        const [path, hash] = item.href.split("#");
-        if (path !== currentFile) return false;
-
-        if (hash) {
-            return normalizeHash() === `#${hash}`;
-        }
-
-        // «Базовая» ссылка на страницу активна, только если не выбрана секция.
-        return !window.location.hash;
+        return item.href.split("#")[0] === currentFile;
     }
 
     function render() {
@@ -127,8 +140,7 @@
             <div class="user-info">${userLabel}</div>
             <div class="role-badge">${roleLabels.join(" · ")}</div>
             <nav>
-                ${panelLinks}
-                <div class="nav-separator"></div>
+                ${panelLinks ? panelLinks + '<div class="nav-separator"></div>' : ""}
                 ${links}
                 <div class="nav-separator"></div>
                 <button type="button" class="nav-logout" id="logoutButton">🚪 Выйти</button>
@@ -143,5 +155,4 @@
     }
 
     render();
-    window.addEventListener("hashchange", render);
 })();

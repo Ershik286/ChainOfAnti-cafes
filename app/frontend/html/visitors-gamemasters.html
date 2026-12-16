@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Игромастеры — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-allow-roles="visitor">
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>🧑‍🏫 Контакты игромастеров</h1>
+            <p class="page-subtitle">Свяжитесь с наставником, чтобы записаться на мероприятие или задать вопрос по правилам игры.</p>
+        </header>
+
+        <section id="gamemasters" class="content-section" style="margin-top: 0;">
+            <div class="section-header">
+                <h2>🧑‍🏫 Контакты игромастеров</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshGamemasters">Обновить</button>
+            </div>
+            <div class="contact-grid" id="gamemasterCards">
+                <div class="empty-state">Загрузка контактов...</div>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/visitors.js"></script>
+</body>
+</html>

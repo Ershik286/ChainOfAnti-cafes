@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои брони — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-allow-roles="visitor">
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>🎟 Мои брони</h1>
+            <p class="page-subtitle">Активные и завершённые брони игр и столов.</p>
+        </header>
+
+        <section id="myBookings" class="content-section" style="margin-top: 0;">
+            <div class="section-header">
+                <h2>🎟 Мои брони</h2>
+                <button type="button" class="btn btn-secondary btn-small" id="refreshBookings">Обновить</button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Что забронировано</th>
+                            <th>Филиал</th>
+                            <th>Время</th>
+                            <th>Стол / место</th>
+                            <th>Статус</th>
+                            <th>Оплата</th>
+                            <th>Действие</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingsBody">
+                        <tr><td colspan="8">Загрузка броней...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/visitors.js"></script>
+</body>
+</html>

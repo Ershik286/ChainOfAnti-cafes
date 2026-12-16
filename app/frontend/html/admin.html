@@ -3,18 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Панель администратора — Игротека</title>
+    <title>Панель филиала — Игротека</title>
     <link rel="stylesheet" href="../css/app.css">
 </head>
-<body>
+<body data-allow-roles="admin">
     <div class="sidebar" id="appSidebar"></div>
     <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
         <header>
             <h1>Учёт игр в филиале</h1>
             <p class="page-subtitle" id="branchSubtitle">Выдача, возврат и контроль состояния игровых копий.</p>
         </header>
 
-        <div id="branchPanel" class="tab-section">
+        <div id="branchPanel">
             <div class="stats-grid" id="adminStats">
                 <div class="stat-card">
                     <h3>Всего копий</h3>
@@ -100,30 +112,6 @@
                 </div>
             </section>
         </div>
-
-        <section class="content-section" id="adminBookings">
-            <div class="section-header">
-                <h2>🎟 Активные брони филиала</h2>
-                <button type="button" class="btn btn-secondary btn-small" id="refreshAdminBookings">Обновить</button>
-            </div>
-            <div class="table-container">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th>№</th>
-                            <th>Гость</th>
-                            <th>Что</th>
-                            <th>Время</th>
-                            <th>Стол / место</th>
-                            <th>Действие</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminBookingsBody">
-                        <tr><td colspan="6">Загрузка броней...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
     </div>
 
     <script src="../js/api.js"></script>

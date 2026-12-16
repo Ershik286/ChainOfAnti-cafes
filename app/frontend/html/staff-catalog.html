@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог игр (просмотр) — Игротека</title>
+    <link rel="stylesheet" href="../css/app.css">
+</head>
+<body data-allow-roles="manager,admin,gamemaster" data-can-book="false">
+    <div class="sidebar" id="appSidebar"></div>
+    <div class="main-content">
+        <!-- Шапка авторизованной страницы: телефон администрации и адреса филиалов -->
+        <div class="auth-topbar">
+            <div class="auth-topbar-brand">
+                <img src="../images/logo.png" alt="Логотип Игротеки" onerror="this.style.display='none'">
+                <span>🎲 Антикафе «Игротека»</span>
+            </div>
+            <div class="auth-topbar-contacts">
+                <a class="auth-topbar-phone" href="tel:+79991234567">📞 Администрация: +7 (999) 123-45-67</a>
+                <span class="auth-topbar-addresses">📍 Филиалы: ул. Примерная, 15, корп. 3 · пр. Учебный, 42 · ул. Игровая, 8</span>
+            </div>
+        </div>
+
+        <header>
+            <h1>📖 Каталог настольных игр сети</h1>
+            <p class="page-subtitle">Режим просмотра для персонала: поиск и фильтры без возможности бронирования игр и столов.</p>
+        </header>
+
+        <div class="filter-bar">
+            <div class="form-group">
+                <label for="searchInput">Поиск по названию</label>
+                <input type="text" id="searchInput" placeholder="🔍 Например, Catan...">
+            </div>
+            <div class="form-group">
+                <label for="genreFilter">Жанр</label>
+                <select id="genreFilter">
+                    <option value="">Все жанры</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="branchFilter">Филиал</label>
+                <select id="branchFilter">
+                    <option value="">Вся сеть</option>
+                </select>
+            </div>
+            <div class="form-group checkbox-group">
+                <label for="availableOnly">
+                    <input type="checkbox" id="availableOnly">
+                    Только доступные на полке
+                </label>
+            </div>
+        </div>
+
+        <div class="catalog-summary" id="catalogSummary"></div>
+        <div class="games-grid" id="gamesGrid">
+            <p>Загрузка игр...</p>
+        </div>
+    </div>
+
+    <!-- Модальное окно с правилами игры -->
+    <div class="modal-overlay" id="rulesModal" aria-hidden="true">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="rulesTitle">Правила игры</h3>
+                <button type="button" class="modal-close" data-close="rulesModal">×</button>
+            </div>
+            <div class="modal-body" id="rulesBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="rulesModal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/nav.js"></script>
+    <script src="../js/visitors.js"></script>
+</body>
+</html>

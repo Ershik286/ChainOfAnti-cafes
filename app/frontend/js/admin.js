@@ -166,16 +166,6 @@ async function loadBookings() {
     }
 }
 
-function applySectionView() {
-    const hash = window.location.hash || "#branchPanel";
-    const showBookings = hash === "#adminBookings";
-
-    const panel = document.getElementById("branchPanel");
-    const bookings = document.getElementById("adminBookings");
-    if (panel) panel.hidden = showBookings;
-    if (bookings) bookings.hidden = !showBookings;
-}
-
 async function reloadAll() {
     await Promise.all([loadInventory(), loadBookings()]);
 }
@@ -189,8 +179,6 @@ document.addEventListener("DOMContentLoaded", () => {
         subtitle.textContent = `${currentUser.branchName || "Филиал"} · выдача, возврат и контроль состояния игровых копий.`;
     }
 
-    applySectionView();
-    window.addEventListener("hashchange", applySectionView);
     reloadAll();
 
     document.getElementById("refreshInventory")?.addEventListener("click", loadInventory);
